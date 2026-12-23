@@ -44,6 +44,18 @@ export function build3D(canvas,gl,g,bytes){
  const reflect=hardwood(renderer,scene,camera,source(floor(home)),keep,g.prefs.graphics)
  const composite=lighting(renderer,scene,camera,sun,keep,g.prefs.graphics)
  box(scene,matte('#101118',true),0,-.19,0,135,.29,78)
+ if(!g.practice&&g.prefs.graphics!==2){
+  const seats=crowd(home),rows=(g.prefs.graphics===5?17:12)+(home.layout.plan==='dome'?3:home.layout.plan==='compact'?-1:0)
+  const deck=(w,d,rot)=>{
+   const tex=source(seats);tex.wrapS=T.RepeatWrapping;tex.repeat.set(w/92,1)
+   const pivot=new T.Group();pivot.rotation.y=rot;scene.add(pivot)
+   const m=new T.Mesh(keep(new T.PlaneGeometry(w,30)),keep(new T.MeshBasicMaterial({map:tex,color:'#8d8d99'})))
+   m.position.set(0,rows*home.layout.rise+19,-d);m.rotation.x=-.5;pivot.add(m)
+   const lip=new T.Mesh(keep(new T.BoxGeometry(w,1.5,.6)),matte(home.color));lip.position.set(0,rows*home.layout.rise+5.6,-d+7.4);pivot.add(lip)
+  }
+  const near=33+rows*2.65+9,far=57+rows*2.65+9
+  deck(2*far,near,0);deck(2*far,near,PI);deck(2*near,far,PI/2);deck(2*near,far,-PI/2)
+ }
  const audience=bowl(scene,g,keep),sponsors=decal(ads(home)),baseline=decal(ads(home))
  for(let side of [-1,1]){
   box(scene,'#090a0d',0,1.48,side*30,112,3,.74)

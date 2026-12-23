@@ -133,3 +133,7 @@
 @keyframes playerIn{from{transform:translateY(9px);opacity:0}}
 @media(max-height:540px){.starting{display:none}}
 @media(prefers-reduced-motion:reduce){.starting article{animation:none}}
+
+.scoreteam .tar{font-style:normal;font-size:.62em;opacity:.8;margin-right:.3em;vertical-align:.18em}
+.matchIntro .tarLine{display:flex;justify-content:space-between;align-items:center;margin:.5em 0 .7em;font-size:.86em}
+.matchIntro .tarLine b{color:#ff8a4a}.matchIntro .tarLine i{font-style:normal;font-size:.8em;opacity:.65}

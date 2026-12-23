@@ -6,6 +6,8 @@ import {clamp,length} from './data.js'
 import {darker,loadArt} from './art.js'
 import {emblem,lastName} from './players.js'
 import {buildCanvas} from './canvas.js'
+import {feed} from './feed.js'
+const tarRank=t=>t.year===2027&&feed[t.abbr]?.rank?feed[t.abbr].rank:null
 const blocking=['KeyW','KeyA','KeyS','KeyD','ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Space','KeyJ','KeyC','ShiftLeft','ShiftRight','KeyE','KeyQ','KeyR','KeyF','KeyP','Escape','Digit1','Digit2','Digit3','Digit4','Digit5']
 const map={Space:'pass',KeyJ:'shoot',KeyQ:'move',KeyR:'hold',KeyF:'foul'}
 export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
@@ -41,7 +43,7 @@ export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
   cnv.width=Math.round(w*dpr);cnv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)
   render.resize(w,h);render.draw(w,h,0);info();markers()
  }
- const team=(t,i)=>'<div class="scoreteam" style="--tc:'+darker(t.color,.22)+'">'+emblem(t)+'<div class="meta"><small>'+(i?'CPU':'YOU')+(mode===1?' ’'+String(t.year).slice(-2):'')+'</small><b>'+t.abbr+'</b></div><strong>0</strong></div>'
+ const team=(t,i)=>'<div class="scoreteam" style="--tc:'+darker(t.color,.22)+'">'+emblem(t)+'<div class="meta"><small>'+(i?'CPU':'YOU')+(mode===1?' ’'+String(t.year).slice(-2):'')+'</small><b>'+(tarRank(t)&&tarRank(t)<=25?'<em class="tar">'+tarRank(t)+'</em>':'')+t.abbr+'</b></div><strong>0</strong></div>'
  const stat=(label,id,cls='')=>'<div class="timebox '+cls+'"><small>'+label+'</small><strong id="'+id+'"></strong></div>'
  const scoreboard=sim.practice?'<div class="scorebar practicebar">'+team(a,0)+stat('Made','fgs')+stat('Streak','streak')+stat('Best','best')+'</div>':'<div class="scorebar">'+team(a,0)+team(b,1)+stat('1ST','clock')+stat('Shot','shot','shot')+'</div>'
  overlay.innerHTML='<div class="courttop">'+word+'<div class="statstrip"><span class="liveNum" id="liveNum"></span><b id="liveName"></b><span><strong id="lpt"></strong>PTS</span><span><strong id="lrb"></strong>REB</span><span><strong id="las"></strong>AST</span><span class="fgStat"><strong id="lfg"></strong>FG</span></div><div class="tools"></div></div><div class="livehelp"></div>'+scoreboard+'<div class="gametip"></div><div class="feedback" hidden><strong></strong><span></span></div>'
@@ -51,6 +53,11 @@ export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
  const intro=document.createElement('div')
  intro.className='matchIntro'
  intro.innerHTML='<small>'+venue.name+' &nbsp; / &nbsp; '+venue.city+'</small><div>'+emblem(a)+'<b>'+a.school+'</b><i>VS</i><b>'+b.school+'</b>'+emblem(b)+'</div>'
+ if(!sim.practice&&tarRank(a)&&tarRank(b)){
+  const line=document.createElement('p');line.className='tarLine'
+  line.innerHTML=[a,b].map(t=>'<span><b>No. '+tarRank(t)+'</b> TAR '+feed[t.abbr].tar.toFixed(1)+' · '+feed[t.abbr].w+'–'+feed[t.abbr].l+'</span>').join('<i>CBBQuant</i>')
+  intro.append(line)
+ }
  if(!sim.practice){
   const list=document.createElement('section');list.className='starting'
   for(let i=0;i<5;i++){

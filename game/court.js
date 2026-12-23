@@ -3,7 +3,7 @@ import * as T from './lib/three.module.min.js'
 export function hardwood(renderer,scene,camera,map,keep,graphics){
  const sky=new T.Color(.43,.39,.35),mirror=new T.PerspectiveCamera(),matrix=new T.Matrix4(),direction=new T.Vector3()
  const rt=keep(new T.WebGLRenderTarget(512,288,{depthBuffer:true}))
- const material=keep(new T.MeshPhysicalMaterial({map,roughness:.58,clearcoat:1,clearcoatRoughness:.08,metalness:0}))
+ const material=keep(new T.MeshPhysicalMaterial({map,roughness:.62,clearcoat:.55,clearcoatRoughness:.42,metalness:0}))
  material.onBeforeCompile=s=>{
   s.uniforms.courtView={value:matrix};s.uniforms.bounceMap={value:rt.texture}
   s.vertexShader='uniform mat4 courtView;varying vec4 reflectedUV;varying vec3 parquet;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
