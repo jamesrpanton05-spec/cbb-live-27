@@ -1,6 +1,7 @@
 import {feed} from './feed.js'
 import {teams,current,positions,clamp} from './data.js'
 import {get,set,icon} from './ui.js'
+import {portraits} from './assets.js'
 // Each emblem uses a square viewport into the original art so the chrome bevels stay intact.
 const schools='ILL FLA PUR DUKE CONN MSU MICH OSU IND UK UNC HOU ARIZ KU TENN ALA AUB WIS ARK GONZ UCLA ISU LOU TTU SJU BYU NOVA MARQ MEM TEX BAY ORE MD IOWA UVA CUSE GTWN INST UNLV SDSU BUT NCSU CIN ND DAV LSU NU MIZ'.split(' ')
 const coords=[
@@ -72,7 +73,7 @@ export const starters=t=>t.five?.map(i=>t.roster[i])||[]
 export const val=n=>n==null?'—':n.toFixed(1)
 export const ht=p=>p.ht?Math.floor(p.ht/12)+'′'+p.ht%12+'″':'—'
 export function portrait(p,alt=false){
- return p.photo?'<img src="'+imgURL(p)+'" class="'+(p.photo.startsWith('s')||p.photo.startsWith('r')||p.photo.startsWith('w')?'headCrop':'portrait')+'" data-photo="'+p.photo+'" loading="lazy" alt="'+(alt?esc(p.n):'')+'">':'<span class="jerseyFake"><i>'+esc(lastName(p))+'</i><strong>'+esc(p.num||p.pos||'★')+'</strong></span>'
+ return p.photo&&portraits.has(String(p.photo))?'<img src="'+imgURL(p)+'" class="'+(p.photo.startsWith('s')||p.photo.startsWith('r')||p.photo.startsWith('w')?'headCrop':'portrait')+'" data-photo="'+p.photo+'" loading="lazy" alt="'+(alt?esc(p.n):'')+'">':'<span class="jerseyFake"><i>'+esc(lastName(p))+'</i><strong>'+esc(p.num||p.pos||'★')+'</strong></span>'
 }
 export function cards(p,t,role='',detail=false){
  const o=p.ovr,metal=o>=93?'gold':o>=86?'diamond':o>=79?'blue':'silver'

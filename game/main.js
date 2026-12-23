@@ -402,7 +402,7 @@ function playerDetail(j){
 }
 function sources(){
  const t=teams[rosterTeam]
- popup('sources','Roster sources','<p class="muted">'+t.school+' '+t.season+' &nbsp; · &nbsp; '+(t.year===2027?'December 15, 2026 snapshot':'Historical season')+'</p><p><a class="sourceLink" href="'+t.source+'" target="_blank" rel="noopener">'+(t.year===2027?'ESPN team roster':'Sports Reference roster and statistics')+'</a></p>'+(t.year===2027?'<p><a class="sourceLink" href="https://cbbquant.com/players.json" target="_blank" rel="noopener">CBBQuant player data</a></p><p>Current player stats combine ESPN season averages with CBBQuant’s player feed. School rosters supplement missing photos and entries.</p>':'<p>Classic rosters reflect available season records. Some players have a later career portrait or a jersey in place of a college photo.</p>')+'<p><a class="sourceLink" href="'+esc(venue(t).credit)+'" target="_blank" rel="noopener">'+venue(t).name+' photo</a></p><p class="muted">Select a card for its photo source. Game ratings are CBB Live estimates based on production, minutes, role and team strength. Missing stats appear as a dash. The initial lineup is a game selection.</p>'+act('close','Done'))
+ popup('sources','Roster sources','<p class="muted">'+t.school+' '+t.season+' &nbsp; · &nbsp; '+(t.year===2027?'CBBQuant data · '+(asOf||'latest')+(feed[t.abbr]?.rank?' &nbsp; · &nbsp; TAR No. '+feed[t.abbr].rank:''):'Historical season')+'</p><p><a class="sourceLink" href="'+t.source+'" target="_blank" rel="noopener">'+(t.year===2027?'ESPN team roster':'Sports Reference roster and statistics')+'</a></p>'+(t.year===2027?(feed[t.abbr]?'<p><a class="sourceLink" href="https://cbbquant.com/team/'+feed[t.abbr].id+'/" target="_blank" rel="noopener">'+t.school+' on CBBQuant: TAR, pTAR and schedule</a></p>':'')+'<p><a class="sourceLink" href="https://cbbquant.com/players.json" target="_blank" rel="noopener">CBBQuant player data</a></p><p>Current player stats combine ESPN season averages with CBBQuant’s player feed. School rosters supplement missing photos and entries.</p>':'<p>Classic rosters reflect available season records. Some players have a later career portrait or a jersey in place of a college photo.</p>')+'<p><a class="sourceLink" href="'+esc(venue(t).credit)+'" target="_blank" rel="noopener">'+venue(t).name+' photo</a></p><p class="muted">Select a card for its photo source. Game ratings are CBB Live estimates based on production, minutes, role and team strength. Missing stats appear as a dash. The initial lineup is a game selection.</p>'+act('close','Done'))
 }
 
 document.addEventListener('input',e=>{
@@ -411,6 +411,7 @@ document.addEventListener('input',e=>{
 })
 
 import {forecast} from './forecast.js'
+import {feed,asOf} from './feed.js'
 function showForecast(){
  const [a,b]=[team(0),team(1)]
  if(!a.q||!b.q)return toast('Current team data unavailable')

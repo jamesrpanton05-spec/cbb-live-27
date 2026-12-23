@@ -1,5 +1,6 @@
 import {layout} from './buildings.js'
 import {current} from './data.js'
+import {arenas} from './assets.js'
 // Each entry contains the floor name, location, inflection point between the stands
 // and hardwood in the arena photo, and the source page for the venue guide.
 const buildings=[
@@ -59,7 +60,7 @@ export function venue(team,kind=0){
  const school=current.find(s=>s.abbr===team.abbr)
  const index=kind===1||kind===3?48:kind===2?49:school.id
  const [name,city,stands,credit]=buildings[index]
- const photo='img/arenas/'+index+'.webp'
+ const photo=arenas.has(index)?'img/arenas/'+index+'.webp':'img/stands.webp'
  const look=kind===3?{color:'#14294a',trim:'#ecb242',school:'Conference',nick:'Championship',abbr:'CONF'}:kind===2?{color:'#188579',trim:'#d79f56',school:'Final Four',nick:'Detroit 2027',abbr:'DET'}:
   kind===1?{color:'#364258',trim:'#ff6b24',school:'CBB Live',nick:'Las Vegas',abbr:'CBB'}:team
  return {accuracy:'approximation',season:'2026–27 unverified',rights:'commercial clearance pending',reference:index===0?'https://fightingillini.com/documents/download/2026/11/8/1-Media_001-010.pdf':credit,layout:layout(team.abbr,kind),name,city,stands,credit,photo,thumb:index===0?'img/arenas/illinois.jpg':photo,kind,

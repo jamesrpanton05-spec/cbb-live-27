@@ -1,0 +1,33 @@
+name: Sync CBBQuant data
+# Daily, after cbbquant.com's own 5:07 AM CT pipeline: pull TAR, efficiency, pTAR and
+# player lines from the published cbbquant.com files and refresh game/feed.js and
+# game/rosters.json. Read-only toward cbbquant.com. On any failure nothing is committed
+# and the game keeps its last good data.
+on:
+  schedule:
+    - cron: '41 12 * * *'   # 6:41 AM Central (CST)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Build feed from cbbquant.com
+        run: node tools/build-feed.mjs --src https://cbbquant.com
+      - name: Check assets
+        run: node tools/check-assets.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "cbb-live-bot"
+          git config user.email "cbb-live-bot@users.noreply.github.com"
+          git add game/feed.js game/rosters.json game/data-status.json game/assets.js
+          if git diff --cached --quiet; then echo "No data change"; exit 0; fi
+          git commit -m "Data sync $(jq -r .asOf game/data-status.json)"
+          git push || (git pull --rebase && git push)

@@ -1,0 +1,39 @@
+name: Deploy play.cbbquant.com
+# Publishes game/ to GitHub Pages. This repository is separate from cbbquant, so a
+# failed game build can never touch cbbquant.com or its data and social automation.
+on:
+  push:
+    branches: [main]
+    paths: ['game/**', 'tools/check-assets.mjs', '.github/workflows/pages.yml']
+  # Commits made by the bot workflows do not trigger push events, so redeploy after them.
+  workflow_run:
+    workflows: ['Sync CBBQuant data', 'Import legacy assets (one time)']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Check every file the game loads is present
+        run: node tools/check-assets.mjs
+      - name: Confirm the custom domain
+        run: test "$(cat game/CNAME)" = "play.cbbquant.com"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: game}
+      - id: deployment
+        uses: actions/deploy-pages@v4
