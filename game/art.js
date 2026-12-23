@@ -19,24 +19,8 @@ export const paintColor=t=>darker(t.color,.3)
 let centerImg
 export async function loadArt(site){
  const load=async src=>{if(!src)return null;const i=new Image();i.src=src;try{await i.decode();return i}catch{return null}}
- const crest=site.kind===1||site.kind===3?null:site.kind===2?'img/detroit.webp':'img/court/'+site.id+'.webp'
+ const crest=site.kind?null:'img/court/'+site.id+'.webp'
  centerImg=await load(crest)
-}
-// Map the Detroit graphic inside the bounds of its original shield.
-function badge(c,size){
- c.save()
- c.scale(size/462,size/462);c.translate(-216,-231)
- c.beginPath()
- c.moveTo(163,36);c.bezierCurveTo(181,-10,250,-10,268,36)
- c.lineTo(303,36);c.quadraticCurveTo(325,36,334,53)
- c.lineTo(426,211);c.quadraticCurveTo(436,227,425,246)
- c.lineTo(334,404);c.quadraticCurveTo(325,420,305,419)
- c.lineTo(276,419);c.bezierCurveTo(256,474,176,474,156,419)
- c.lineTo(126,419);c.quadraticCurveTo(104,419,95,401)
- c.lineTo(6,245);c.quadraticCurveTo(-4,228,6,210)
- c.lineTo(97,51);c.quadraticCurveTo(106,36,126,36)
- c.closePath();c.clip();c.drawImage(centerImg,0,0,432,462)
- c.restore()
 }
 export function floor(team){
  const finals=team.kind===2,neutral=team.kind===1||team.kind===3,conf=team.kind===3,L=team.layout
@@ -105,15 +89,15 @@ export function floor(team){
   type(team.abbr==='DUKE'?'DUKE':team.abbr==='ILL'?'ILLINOIS':purdue?'BOILERMAKERS':dir===-1?team.school.toUpperCase():team.nick.toUpperCase(),0,0,3.05,chalk,'Condensed',38)
   c.restore()
   c.save();c.translate(dir*14,20.8);c.rotate(pi/2)
-  type(L.signature|| (finals?'FINAL FOUR':team.abbr),0,0,1.72,navy,'Heavy',12.8);c.restore()
+  type(L.signature|| (finals?'NATIONAL FINALS':team.abbr),0,0,1.72,navy,'Heavy',12.8);c.restore()
   c.save();c.translate(dir*13.8,-21);c.rotate(pi/2)
-  type(L.signature|| (finals?'DETROIT 2027':team.school.toUpperCase()),0,0,1.66,navy,'Heavy',12.8);c.restore()
+  type(L.signature|| (finals?'DETROIT':team.school.toUpperCase()),0,0,1.66,navy,'Heavy',12.8);c.restore()
  }
  for(const side of [1,-1]){
   line(-47.1,side*25.1,47.1,side*25.1,chalk,.2)
   line(-47.1,side*25.38,47.1,side*25.38,accent,.25)
  }
- if(purdue)for(const d of [-1,1]){c.save();c.translate(31*d,0);c.rotate(d*pi/2);type('B1G',0,0,3.2,team.trim,'Heavy');c.restore()}
+ if(purdue)for(const d of [-1,1]){c.save();c.translate(31*d,0);c.rotate(d*pi/2);type('PUR',0,0,3.2,team.trim,'Heavy');c.restore()}
  arc(0,0,6.02,0,2*pi,navy,.16)
  if(neutral){
   c.save();c.rotate(pi/2)
@@ -123,8 +107,14 @@ export function floor(team){
   type(conf?'CONF':'CBB',-.37,-1.57,4.9,chalk,'Heavy',9.6)
   type(conf?'FINALS':'LIVE',.32,2.12,3.87,accent,'Heavy',9.4)
   c.restore()
- }else if(finals&&centerImg){
-  c.save();c.rotate(pi/2);badge(c,14.3);c.restore()
+ }else if(finals){
+  c.save();c.rotate(pi/2)
+  arc(0,0,7.1,0,pi*2,'#d79f56',.3,navy)
+  arc(0,0,6.45,0,pi*2,'#ffffff66',.07)
+  type('CBB LIVE',0,-3.1,1.7,'#d79f56','Heavy',9)
+  type('NATIONAL',0,-.55,3,chalk,'Anton',11.4)
+  type('FINALS',0,2.55,3,chalk,'Anton',11.4)
+  c.restore()
  }else if(centerImg){
   c.save();c.rotate(pi/2)
   const k=L.logo/Math.max(centerImg.width,centerImg.height)
@@ -132,14 +122,8 @@ export function floor(team){
   c.drawImage(centerImg,-centerImg.width*k/2,-centerImg.height*k/2,centerImg.width*k,centerImg.height*k)
   c.restore()
  }else type(team.abbr,0,0,5.8,navy,'Anton',11.5)
- type(finals?'M A R C H   M A D N E S S':team.name.toUpperCase(),0,26.83,1.34,chalk,'Condensed')
- c.save();c.rotate(pi);type(finals?'F I N A L   F O U R   •   D E T R O I T   2 0 2 7':conf?'C O N F E R E N C E   C H A M P I O N S H I P':team.nick.toUpperCase(),0,26.85,1.48,chalk,'Condensed');c.restore()
- if(finals&&centerImg){
-  for(const d of [-1,1]){
-   c.save();c.translate(31*d,13.25*d);c.rotate(d*pi/2)
-   badge(c,5.2);c.restore()
-  }
- }
+ type(finals?'E V E R Y   M O M E N T':team.name.toUpperCase(),0,26.83,1.34,chalk,'Condensed')
+ c.save();c.rotate(pi);type(finals?'N A T I O N A L   F I N A L S   •   D E T R O I T':conf?'C O N F E R E N C E   C H A M P I O N S H I P':team.nick.toUpperCase(),0,26.85,1.48,chalk,'Condensed');c.restore()
  for(let i=0;i<14;i++){
   const x=-44+rand()*88
   const g=c.createRadialGradient(0,0,.04,0,0,1);g.addColorStop(0,'#fffce235');g.addColorStop(1,'#fffce200')
@@ -183,7 +167,7 @@ export function ads(team){
   if(team.kind===2){
    c.fillStyle=i%2?'#192630':'#10635f';c.fillRect(x-147,0,294,72)
    c.fillStyle=i%2?'#efe7da':'#f4ce87';c.font='italic 38px Anton'
-   c.fillText(i%2?'MARCH MADNESS':'DETROIT 2027',x,37,254)
+   c.fillText(i%2?'NATIONAL FINALS':'DETROIT',x,37,254)
   }else if(i%2){
    c.fillStyle=team.color;c.fillRect(x-146,0,292,72)
    c.fillStyle='#fff';c.font='italic 39px Anton';c.fillText(team.school.toUpperCase(),x,37,259)

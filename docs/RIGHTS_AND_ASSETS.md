@@ -1,24 +1,24 @@
 # Rights and asset register
 
-Status as of Dec 22, 2026. **Nothing marked "not cleared" should appear in a sold, sponsored or ad-supported version.** The game is free for now, but being free doesn't by itself clear trademarks or likenesses.
+Status as of Dec 22, 2026. `tools/check-assets.mjs` blocks a deploy if an unregistered image, a player portrait or a link to a third-party photo host appears.
+
+## Media: original or openly licensed
 
 | Asset | Source | Status |
 |---|---|---|
-| Three.js r180 (`lib/`) | three.js authors | MIT, cleared (`lib/THREE-LICENSE`) |
-| Game code | Written for CBBQuant in ChatGPT | Owned by CBBQuant |
-| `athlete.glb` | Retargeted MakeHuman base mesh (file metadata: "MakeHuman CC0 retarget") | Cleared, but keep the MakeHuman source files (see export checklist) |
-| Fonts (`fonts/*.woff2`) | Unknown | **Check.** Find the font families and their licenses. |
-| Key art and menu tiles (`img/cover.webp`, `today.webp`, `eras.webp`, `modes.webp`, `trophy.webp`) | Unknown. The Era vs Era and Tournament tiles show a **"gettyimages" watermark**, and the cover shows an Illinois #24 jersey. | **Not cleared.** Replace the watermarked tiles before any public promotion. |
-| School logo sheets and court crests (`colleges*.webp`, `img/court/`) | School trademarks | **Not cleared** (needs CLC/school licensing) |
-| NCAA, March Madness and Final Four marks on the Detroit floor (`img/detroit.webp`, floor art) | NCAA trademarks | **Not cleared** |
-| Arena photos (`img/arenas/`) | Press, ticketing and university pages (credits are in `venues.js`). The game's own data says "commercial clearance pending". | **Not cleared.** Replace them with modeled arenas. |
-| Player portraits (`img/players/`) and hotlinks to ESPN/NBA CDNs | ESPN, NBA.com, Sports Reference, university sites | **Not cleared** |
-| Real player names and stats | Public statistics. Names and likenesses in a game require NIL consent. | **Not cleared** for names and likenesses. Stats themselves are fine. |
-| Songs (`audio/*.mp3`) | Unknown | **Check** (see export checklist) |
-| CBBQuant data (TAR, pTAR, efficiency) | cbbquant.com | Owned by CBBQuant |
+| Team crests (`img/court/`) | Original badges, `tools/art/crests.py` | Cleared. No school marks used. |
+| Arena backdrops (`img/arenas/`), `stands.webp` | Rendered by the game engine, `tools/art/arenas.py` | Cleared |
+| Key art and mode tiles (`cover`, `today`, `eras`, `modes`, `trophy`) | Rendered by the game engine with anonymous players, `tools/art/keyart.py` | Cleared |
+| Crowd sounds and four instrumentals (`audio/`) | Synthesized, `tools/art/audio.py` | Cleared |
+| Fonts: Anton, Barlow, Barlow Condensed | SIL Open Font License 1.1 (from the files' own metadata) | Cleared |
+| Three.js r180 (`lib/`) | three.js authors | MIT (`lib/THREE-LICENSE`) |
+| `athlete.glb` | Retargeted MakeHuman base mesh (file metadata: "MakeHuman CC0 retarget") | CC0 |
+| CBBQuant data | cbbquant.com | Owned by CBBQuant |
 
-## Path to a cleanly licensed showcase
+## Removed before publication
 
-1. Ship a **"Showcase (licensed-safe)" mode**: Illinois vs Purdue *styled* teams with school colors but no logos, generic numbers instead of real names, and a modeled State Farm–style bowl in place of the photo.
-2. Keep the real-team mode behind a "fan edition, non-commercial" label until rights are secured, or partner with the schools through their licensing agent.
-3. Replace each "not cleared" row with CC0 or original work and update this table in the same commit.
+The Getty-watermarked trophy photo, all other arena and player photos, ESPN/NBA portrait hotlinks, school logo sheets and court logos, NCAA / Final Four / March Madness / Big Ten marks, the original key art, and audio of unconfirmed origin. They were also stripped from git history.
+
+## Still open: names
+
+The game uses real school names, nicknames, venue and court names, and real player names with public statistics. No license covers these. Being free and labeled unofficial (Roster > Sources) lowers the risk but is not clearance. Before any sale, sponsorship or advertising, either license them or switch to generic names.

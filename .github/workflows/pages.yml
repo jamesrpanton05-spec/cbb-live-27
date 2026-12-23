@@ -5,9 +5,9 @@ on:
   push:
     branches: [main]
     paths: ['game/**', 'tools/check-assets.mjs', '.github/workflows/pages.yml']
-  # Commits made by the bot workflows do not trigger push events, so redeploy after them.
+  # Commits made by the data sync do not trigger push events, so redeploy after them.
   workflow_run:
-    workflows: ['Sync CBBQuant data', 'Import legacy assets (one time)']
+    workflows: ['Sync CBBQuant data']
     types: [completed]
   workflow_dispatch:
 permissions:

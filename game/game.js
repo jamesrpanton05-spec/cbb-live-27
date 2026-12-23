@@ -18,7 +18,7 @@ export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
  sim.rival=['DUKE UNC','ILL MIZ','ILL PUR','ILL NU','MICH MSU','IND PUR','KU MIZ','LOU UK','ALA AUB','ARIZ UCLA','BAY TEX'].includes([a.abbr,b.abbr].sort().join(' '))
  sim.attendance=sim.rival||mode===2?1:clamp(.9+(a.off+b.off-170)*.003,.79,.99)
  const ambience=arenaSound(sim)
- scene.innerHTML='<div class="courtLoad" style="--building:url('+venue.photo+')">'+(venue.kind===2?'<img class="detroitBadge" src="img/detroit.webp" alt="">':'')+'<p>'+venue.label+'</p><h2>'+venue.name+'</h2><p>'+venue.city+'</p></div>' 
+ scene.innerHTML='<div class="courtLoad" style="--building:url('+venue.photo+')">'+'<p>'+venue.label+'</p><h2>'+venue.name+'</h2><p>'+venue.city+'</p></div>' 
  overlay.innerHTML='';touch.innerHTML=''
  await loadArt(venue)
  let canvas=document.createElement('canvas')
@@ -46,7 +46,7 @@ export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
  const scoreboard=sim.practice?'<div class="scorebar practicebar">'+team(a,0)+stat('Made','fgs')+stat('Streak','streak')+stat('Best','best')+'</div>':'<div class="scorebar">'+team(a,0)+team(b,1)+stat('1ST','clock')+stat('Shot','shot','shot')+'</div>'
  overlay.innerHTML='<div class="courttop">'+word+'<div class="statstrip"><span class="liveNum" id="liveNum"></span><b id="liveName"></b><span><strong id="lpt"></strong>PTS</span><span><strong id="lrb"></strong>REB</span><span><strong id="las"></strong>AST</span><span class="fgStat"><strong id="lfg"></strong>FG</span></div><div class="tools"></div></div><div class="livehelp"></div>'+scoreboard+'<div class="gametip"></div><div class="feedback" hidden><strong></strong><span></span></div>'
  const tag=document.createElement('small')
- tag.className='siteTag';tag.textContent=venue.kind===2?'Detroit 2027':venue.name
+ tag.className='siteTag';tag.textContent=venue.name
  $('.gametag',overlay).append(tag)
  const intro=document.createElement('div')
  intro.className='matchIntro'

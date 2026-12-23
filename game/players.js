@@ -2,21 +2,10 @@ import {feed} from './feed.js'
 import {teams,current,positions,clamp} from './data.js'
 import {get,set,icon} from './ui.js'
 import {portraits} from './assets.js'
-// Each emblem uses a square viewport into the original art so the chrome bevels stay intact.
-const schools='ILL FLA PUR DUKE CONN MSU MICH OSU IND UK UNC HOU ARIZ KU TENN ALA AUB WIS ARK GONZ UCLA ISU LOU TTU SJU BYU NOVA MARQ MEM TEX BAY ORE MD IOWA UVA CUSE GTWN INST UNLV SDSU BUT NCSU CIN ND DAV LSU NU MIZ'.split(' ')
-const coords=[
- [166,266,236],[406,274,254],[661,270,256],[904,266,224],[1141,268,246],[1379,268,249],
- [166,522,245],[412,520,242],[647,521,229],[879,521,230],[1133,528,245],[1372,524,230],
- [163,774,243],[410,771,246],[652,769,231],[876,774,228],[1136,774,244],[1384,779,248],
- [144,164,245],[364,165,205],[581,164,211],[799,163,202],[1023,166,205],[1241,164,195],
- [144,370,192],[362,369,218],[577,370,197],[800,369,208],[1023,368,209],[1241,369,240],
- [141,571,195],[361,573,208],[574,572,194],[793,574,221],[1022,573,219],[1240,572,192],
- [137,778,205],[357,778,192],[573,780,218],[803,780,229],[1021,780,194],[1238,780,194],
- [139,989,215],[356,986,204],[574,987,211],[804,989,225],[1022,991,198],[1237,991,226]
-]
+// Original CBB LIVE crests, drawn by tools/art/render.py. No school marks are used.
 export function emblem(t,cls=''){
- const n=schools.indexOf(t.abbr),[x,y,size]=coords[n],w=n<18?1536:1374,h=n<18?1024:1145
- return '<span class="crest m'+n+' '+cls+'" aria-hidden="true" style="background-image:url(img/colleges'+(n<18?'':'2')+'.webp);background-size:'+w/size*100+'% auto;background-position:'+(x-size/2)/(w-size)*100+'% '+(y-size/2)/(h-size)*100+'%"></span>'
+ const n=current.findIndex(c=>c.abbr===t.abbr)
+ return '<span class="crest '+cls+'" aria-hidden="true" style="background:url(img/court/'+n+'.webp) center/contain no-repeat"></span>'
 }
 export const imgURL=p=>'img/players/'+p.photo+'.webp'
 export const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

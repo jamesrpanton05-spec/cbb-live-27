@@ -36,5 +36,15 @@ walk('index.html')
 for (const f of ['athlete.glb', 'rosters.json', 'feed.js']) walk(f)
 for (const i of [0, 12, 48, 49]) if (!arenas.includes(i)) problems.push('showcase arena missing: img/arenas/' + i + '.webp')
 
+// Rights guard: portraits and third-party media must never be published (see docs/RIGHTS_AND_ASSETS.md).
+if (players.length) problems.push('player portraits are not cleared for publication: ' + players.length + ' files in img/players')
+for (const f of seen) if (/\.(js|css|html)$/.test(f) && !f.startsWith('lib/')) {
+  const hit = fs.readFileSync(path.join(game, f), 'utf8').match(/gettyimages|cdn\.nba\.com|espncdn\.com|chatgpt\.site/i)
+  if (hit) problems.push(f + ' links to third-party media: ' + hit[0])
+}
+const allowed = /^img\/(ball|grit|live)\.svg$|^img\/(cover|today|eras|modes|trophy|stands)\.webp$|^img\/(court|arenas)\/\d+\.webp$/
+const tree = dir => fs.readdirSync(path.join(game, dir), {withFileTypes: true}).flatMap(e => e.isDirectory() ? tree(dir + '/' + e.name) : dir + '/' + e.name)
+for (const f of tree('img')) if (!allowed.test(f)) problems.push('unregistered image (add it to RIGHTS_AND_ASSETS.md and this list): ' + f)
+
 console.log(`check-assets: ${seen.size} files checked, ${arenas.length}/50 arena photos, ${players.length} portraits`)
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
