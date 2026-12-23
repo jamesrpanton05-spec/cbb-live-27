@@ -1,11 +1,11 @@
-.crest{display:inline-block;flex:none;width:3.3rem;aspect-ratio:1;background-repeat:no-repeat}
+.crest{display:inline-block;flex:none;width:3.3rem;aspect-ratio:1;background-repeat:no-repeat;mask-image:radial-gradient(ellipse,#000 57%,transparent 74%)}
 .picker .crest{width:3.15em}
 .picker .teamline{flex:1}
 .picker{background-color:#121727}
 .teamtile:after{display:none}
 .teamtile{background:#101522;display:flex;flex-direction:column}
 .teamtile:before{background:linear-gradient(0deg,#080e1bef 0%,#0e1423c9 45%,#0e1521bd 80%),linear-gradient(35deg,transparent,var(--tc)),var(--tc);opacity:1}
-.teamtile .biglogo{position:absolute;right:2%;top:14%;width:33%;z-index:-1}
+.teamtile .biglogo{position:absolute;right:2%;top:14%;width:33%;z-index:-1;mask-image:radial-gradient(#000 61%,transparent 72%)}
 .teamtile .tileMain{padding-top:1.5rem;padding-bottom:1.3rem;flex:1}
 .teamtile .sName{margin:clamp(1.4rem,4vh,2.7rem) 0}
 .sName strong{font-size:clamp(1.58rem,min(4.15vw,7.25vh),4.8rem);display:flex;align-items:center;height:min(4.9vw,8.7vh)}

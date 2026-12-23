@@ -3,7 +3,6 @@ Usage: python3 tools/test/smoke.py [--url https://...] [--shots DIR]"""
 import argparse, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'art'))
 from lib import browser, serve
 a = argparse.ArgumentParser(); a.add_argument('--url'); a.add_argument('--shots'); a = a.parse_args()
 base = a.url or serve(); errors = []; external = set()
@@ -54,7 +53,7 @@ with sync_playwright() as p:
     pg.click('[data-action=mode][data-index="2"]'); pg.wait_for_timeout(500); snap(pg, 'bracket'); act('back')
     pg.click('[data-action=mode][data-index="3"]'); pg.wait_for_selector('#scene canvas', timeout=90000); pg.wait_for_timeout(2500); snap(pg, 'shootaround')
     m = page(390, 844, has_touch=True, is_mobile=True); snap(m, 'phone'); m.click('[data-action=mode][data-index="0"]'); m.wait_for_timeout(700); snap(m, 'phone-setup')
-    assets = m.evaluate("async()=>{const u=[];for(let i=0;i<50;i++)u.push('img/arenas/'+i+'.webp');for(let i=0;i<48;i++)u.push('img/court/'+i+'.webp');for(const a of ['bed','cheer','chant','afterhours','pressure','blacktop','northend'])u.push('audio/'+a+'.mp3');return (await Promise.all(u.map(async x=>[x,(await fetch(x)).status]))).filter(x=>x[1]!==200)}")
+    assets = m.evaluate("async()=>{const u=[];const {arenas,portraits}=await import('./assets.js');for(const i of arenas)u.push('img/arenas/'+i+'.webp');for(const x of portraits)u.push('img/players/'+x+'.webp');for(let i=0;i<48;i++)u.push('img/court/'+i+'.webp');for(const a of ['2111','3022','438','afterhours'])u.push('audio/'+a+'.mp3');return (await Promise.all(u.map(async x=>[x,(await fetch(x)).status]))).filter(x=>x[1]!==200)}")
     errors += [f'missing {x}' for x in assets]
     games = m.evaluate(GAMES, 6)
     for g in games:

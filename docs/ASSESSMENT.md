@@ -2,8 +2,6 @@
 
 *Prepared Dec 22, 2026 from the live build at `cbb-live.sparklingcroft128.chatgpt.site`, inspected in a real browser.*
 
-> **Update, Dec 22, 2026:** the uncleared media described below (arena photos, portraits, logo sheets, watermarked tiles, songs) has since been replaced with original work and removed from the repository. See `RIGHTS_AND_ASSETS.md`.
-
 ## 1. What the live game is
 
 **This is a real 3D game, not a mock-up.** It's a five-on-five college basketball game written as plain JavaScript ES modules. There's no framework, no bundler and no build step. Rendering uses unmodified **Three.js r180** (WebGL 2). The published files are the readable source, not a minified bundle, so the game can be recovered and maintained directly.
@@ -80,9 +78,9 @@ Use only items whose license allows commercial use and redistribution inside a g
 - **Materials and lighting:** Poly Haven (CC0 HDRIs, wood and fabric textures) and ambientCG (CC0) for hardwood, seats and HDR lighting.
 - **Arenas:** build them as modular Blender kits (bowl tiers, rafters, videoboard). Don't ship press photos.
 
-## 6. Rights
+## 6. Rights to resolve before commercial use
 
-See `RIGHTS_AND_ASSETS.md` for the current register.
+Recorded in `RIGHTS_AND_ASSETS.md`. In short: school names, logos and courts, NCAA and Final Four marks, player names and likenesses, ESPN/NBA-sourced portraits, and the arena photos (the game's own data labels them "commercial clearance pending") are **not cleared**. The menu tiles also include a "gettyimages" watermark. Official college basketball game licensing went to 2K in 2025 after schools declined EA's proposal. Keep the game free and non-commercial until these are cleared, or switch to fictional teams.
 
 ## Sources
 

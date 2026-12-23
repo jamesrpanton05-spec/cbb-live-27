@@ -10,30 +10,26 @@ This repository is deliberately separate from `cbbquant`. It has its own deploys
 
 ```
 game/        The deployable site (static files, Three.js r180). Published as-is to GitHub Pages.
-tools/       build-feed.mjs (CBBQuant data bridge), check-assets.mjs (pre-deploy and rights check)
-tools/art/   Generators for all art and audio: crests, arena renders, key art, crowd and music
-docs/        ASSESSMENT.md, RIGHTS_AND_ASSETS.md
-.github/     pages.yml (deploy), data-sync.yml (daily data)
+tools/       build-feed.mjs (CBBQuant data bridge), check-assets.mjs (pre-deploy check),
+             import-legacy-assets.mjs (one-time media import from the old ChatGPT site)
+docs/        ASSESSMENT.md, CHATGPT_EXPORT_CHECKLIST.md, RIGHTS_AND_ASSETS.md
+.github/     pages.yml (deploy), data-sync.yml (daily data), import-legacy-assets.yml (run once)
 ```
 
-Git history: the first commit is the game recovered from the original site, the second adds the CBBQuant integration. Third-party media was stripped from both before the repository was made public.
+Git history: the **first commit is the exact game recovered from the live site**. Every change since is a separate commit.
 
-## Deployment
+## Go live (one time, about 10 minutes)
 
-Every push to `main` that touches `game/` runs **Deploy play.cbbquant.com**, which checks the assets and publishes `game/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). DNS for the custom domain is one record at Namecheap: `CNAME  play  →  jamesrpanton05-spec.github.io`.
-
-## Art and audio
-
-All images and sounds are original and reproducible:
-
-```
-python3 tools/art/crests.py     # 48 team badges
-python3 tools/art/arenas.py     # 50 venue backdrops, rendered by the game engine
-python3 tools/art/keyart.py     # lobby cover and mode tiles
-python3 tools/art/audio.py      # crowd bed, cheer, chant, four instrumentals
-```
-
-They need Chrome, ffmpeg, and `pip install playwright pillow numpy scipy`.
+1. **Create the repository** `jamesrpanton05-spec/cbb-live-27` on GitHub (Public, empty, no README), then push this folder:
+   ```
+   git remote add origin https://github.com/jamesrpanton05-spec/cbb-live-27.git
+   git push -u origin main
+   ```
+2. **Pages:** Settings → Pages → Source: **GitHub Actions**. The `Deploy play.cbbquant.com` workflow runs on the push.
+3. **DNS:** wherever cbbquant.com's DNS is managed, add a record: `CNAME  play  →  jamesrpanton05-spec.github.io`. Leave the existing cbbquant.com records alone.
+4. Back in Settings → Pages, set the custom domain to `play.cbbquant.com` (it's already in `game/CNAME`) and tick **Enforce HTTPS** once the certificate is issued.
+5. **Actions → Import legacy assets (one time) → Run workflow.** This copies the remaining arena photos, portraits and songs from the old site.
+6. Merge the **CBB LIVE tab** into cbbquant (the `cbb-live-tab` patch) only once play.cbbquant.com loads, so the tab never points to a dead link.
 
 ## Data connection
 

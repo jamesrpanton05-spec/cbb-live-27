@@ -25,6 +25,8 @@
 .venueScene>div{position:relative;padding:1.45rem;display:flex;gap:.42rem;flex-direction:column}
 .venueScene strong{font:clamp(1.4em,3.4vw,2.6rem)/1 var(--display);text-transform:uppercase;transform:skew(-6deg)}
 .venueScene span{font-weight:600;color:#d6d9dc}
+.detroitBadge{clip-path:polygon(50% 0,56% .7%,60.5% 3%,63% 7.8%,73% 7.8%,76% 9%,78% 11.5%,99.6% 46.8%,100% 51%,78% 87%,75.5% 89.4%,72.5% 90.7%,64% 90.7%,61% 95%,56.5% 98.4%,50% 100%,43% 98.5%,39% 96%,36% 90.7%,27.5% 90.7%,24% 89%,21.7% 87%,0 51%,.25% 47%,22% 11.5%,25% 9%,28% 7.8%,37% 7.8%,39.7% 3%,44% .7%);width:clamp(3.8rem,9vw,7.3rem);height:auto}
+.venueScene .detroitBadge{position:absolute;right:5%;bottom:9%}
 .venueDialog{display:flex;justify-content:center}
 .venueSource{display:flex;align-items:center;justify-content:space-between;gap:.65rem;font-size:.92rem}
 .venueSource a{white-space:nowrap}
