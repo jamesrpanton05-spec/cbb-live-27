@@ -197,8 +197,9 @@ export function ads(team){
  }
  return c.canvas
 }
-export function uniform(p){
- const c=surface(512,192),{base,ink,trim,alt}=jersey(p)
+export function uniform(p,k=1){
+ const c=surface(512*k,192*k),{base,ink,trim,alt}=jersey(p)
+ c.scale(k,k)
  c.fillStyle=base;c.fillRect(0,0,512,192)
  c.fillStyle=trim;c.fillRect(0,0,512,7);c.fillRect(0,181,512,6)
  c.fillStyle=alt;c.fillRect(0,174,512,4)

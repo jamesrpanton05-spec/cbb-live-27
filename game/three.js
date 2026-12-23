@@ -9,9 +9,10 @@ import * as T from './lib/three.module.min.js'
 import {lookOf,floor,crowd,ads,skin,jersey,darker,uniform,basketball,surface} from './art.js'
 import {pose,Broadcast} from './pose.js'
 import {rim} from './sim.js'
+import {humans} from './human.js'
 const PI=Math.PI
 const up=new T.Vector3(0,1,0),v=new T.Vector3(),v2=new T.Vector3()
-export function build3D(canvas,gl,g,bytes){
+export function build3D(canvas,gl,g,bytes,lib){
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:g.prefs.graphics!==2,alpha:false,powerPreference:'high-performance'})
  const view=new Broadcast(g),scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.2,260),home=g.venue||g.teams[0]
  scene.background=new T.Color('#090b12')
@@ -140,7 +141,10 @@ export function build3D(canvas,gl,g,bytes){
  const sneaker=batch(shape([[-.16,.195,.43,.17],[-.08,.205,.46,.174],[.035,.19,.415,.135],[.115,.17,.29,.075],[.215,.145,.182,-.024],[.24,.01,.01,0]],14),24)
  const batches=[rods,spheres,boxes,legwear,muscle,sneaker]
  const officials=g.practice?[]:[-1,1].map((sign,i)=>({...g.people[0],ref:true,id:10+i,i:1,number:0,card:null,h:6.05,x:sign*18,z:sign*26.2,sign}))
+ // Version 9 athletes. Low graphics (and any loading problem) keeps the Version 8 players.
+ const crew=lib&&g.prefs.graphics!==2?humans(scene,g,lib,keep):null
  const people=g.sides.flat().concat(officials).map(p=>{
+  if(crew){const contact=[shade(),shade()],shadow=shade();contact.forEach(m=>m.visible=false);shadow.visible=false;return {human:crew.make(p),card:p.card,shadow,contact,limbs:[],top:{},face:{}}}
   const cols=jersey(p),skinC=skin(p)
   const top=jerseyRig(torsoGeo,keep(new T.MeshStandardMaterial({map:source(uniform(p)),normalMap:fabric,normalScale:new T.Vector2(.46,.46),roughness:.78})),keep);scene.add(top)
   const face=mesh(scene,shapedHead(p),keep(new T.MeshStandardMaterial({map:source(complexion(p)),roughness:.51,metalness:0})))
@@ -151,7 +155,9 @@ export function build3D(canvas,gl,g,bytes){
   return {limbs,card:p.card,cols,skinC,top,shadow,contact,face}
  })
  const fLerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+ let frame=0
  function player(p){
+  if(crew){athlete(p);return}
   const person=people[p.id]
   if(person.card!==p.card){
    person.card=p.card;person.face.geometry=shapedHead(p);person.skinC=skin(p);person.limbs[0].arm.mesh.material.color.set(person.skinC)
@@ -226,6 +232,14 @@ export function build3D(canvas,gl,g,bytes){
    if(p.i%2===0)limb(fLerp(elbow,hand,.64),fLerp(elbow,hand,.82),.178,co.trim)
   }
  }
+ function athlete(p){
+  const o=people[p.id],h=o.human;if(o.card!==p.card){o.card=p.card;h.dress(p)}
+  const k=p.h/6.38,build=buildOf(p),ps=pose(g,p),jump=!h.seen||Math.hypot(p.x-h.x,p.z-h.z)>4||!!g.replay!==h.replay;h.seen=true;h.x=p.x;h.z=p.z;h.replay=!!g.replay
+  body.position.set(p.x,p.y,p.z);body.rotation.y=p.angle;body.scale.set(k*build,k,k*build);body.updateMatrix()
+  const dt=clampStep(g.anim-(h.t??g.anim));h.t=g.anim;crew.animate(h,p,body.matrix,ps,dt,jump);h.show(true)
+  o.shadow.visible=true;o.shadow.position.set(p.x,.037,p.z);o.shadow.scale.set(4.1+p.y*.46,2.7+p.y*.2,1)
+ }
+ const clampStep=d=>d<0||d>.25?0:d
  const ball=mesh(scene,new T.SphereGeometry(.404,24,16),keep(new T.MeshLambertMaterial({map:source(basketball())}))),ballShadow=shade()
  const ring=mesh(scene,new T.RingGeometry(1.29,1.48,60),matte('#ff5f0b',true)),ring2=mesh(scene,new T.RingGeometry(1.47,1.56,60),matte('#fffaf1',true))
  ring.rotation.x=ring2.rotation.x=-PI/2
@@ -295,7 +309,7 @@ export function build3D(canvas,gl,g,bytes){
   suspended.visible=camera.position.y<27
   ring.visible=ring2.visible=!g.replay
   for(const inst of batches)inst.count=0
-  if(g.practice)people.forEach(o=>{o.limbs.forEach(l=>l.arm.mesh.visible=l.leg.mesh.visible=false);o.face.visible=o.top.visible=o.shadow.visible=false;o.contact.forEach(m=>m.visible=false)})
+  if(g.practice)people.forEach(o=>{if(o.human){o.human.show(false);o.shadow.visible=false;return}o.limbs.forEach(l=>l.arm.mesh.visible=l.leg.mesh.visible=false);o.face.visible=o.top.visible=o.shadow.visible=false;o.contact.forEach(m=>m.visible=false)})
   g.people.forEach(player)
   for(const r of officials){
    const aim=Math.max(-44,Math.min(44,g.ball.x+r.sign*15))

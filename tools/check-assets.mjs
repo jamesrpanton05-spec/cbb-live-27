@@ -33,7 +33,7 @@ const walk = file => {
   for (const r of refs) walk(path.normalize(r))
 }
 walk('index.html')
-for (const f of ['athlete.glb', 'rosters.json', 'feed.js', 'looks.json']) walk(f)
+for (const f of ['athlete.glb', 'rosters.json', 'feed.js', 'looks.json', 'athlete9.bin', 'motion9.bin']) walk(f)
 for (const i of [0, 12, 48, 49]) if (!arenas.includes(i)) problems.push('showcase arena missing: img/arenas/' + i + '.webp')
 
 console.log(`check-assets: ${seen.size} files checked, ${arenas.length}/50 arena photos, ${players.length} portraits`)

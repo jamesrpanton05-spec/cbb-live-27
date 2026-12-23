@@ -28,8 +28,9 @@ export async function createGame(a,b,mode,prefs,onPause,onBreak,venue){
   try{
    const gl=canvas.getContext('webgl2',{antialias:prefs.graphics!==2,alpha:false,powerPreference:'high-performance'})
    if(gl){
-    const [{build3D},bytes]=await Promise.all([import('./three.js'),fetch('athlete.glb').then(r=>r.arrayBuffer())])
-    render=build3D(canvas,gl,sim,bytes)
+    const [{build3D},{loadHuman},bytes]=await Promise.all([import('./three.js'),import('./human.js'),fetch('athlete.glb').then(r=>r.arrayBuffer())])
+    const lib=prefs.graphics===2?null:await loadHuman().catch(e=>{console.warn('Version 9 players unavailable, using Version 8',e);return null})
+    render=build3D(canvas,gl,sim,bytes,lib)
    }
   }catch(e){console.warn('Using Lite graphics',e)}
  }
