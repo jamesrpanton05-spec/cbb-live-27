@@ -6,7 +6,7 @@ import {buildOf} from './rig.js'
 import {bowl} from './bowl.js'
 import {jerseyRig,anatomy,shape,torso,skull,profile,complexion} from './athlete.js'
 import * as T from './lib/three.module.min.js'
-import {floor,crowd,ads,skin,jersey,darker,uniform,basketball,surface} from './art.js'
+import {lookOf,floor,crowd,ads,skin,jersey,darker,uniform,basketball,surface} from './art.js'
 import {pose,Broadcast} from './pose.js'
 import {rim} from './sim.js'
 const PI=Math.PI
@@ -160,7 +160,7 @@ export function build3D(canvas,gl,g,bytes){
    }
   }
   const {cols:co,skinC:c,top,shadow,contact,face}=people[p.id],{hip,shoulder,head,limbs}=pose(g,p)
-  const k=p.h/6.38,dy=hip[1],black='#1b191d',ha=p.i===1&&p.team.id%2===1?'#6c4029':'#201a1a'
+  const k=p.h/6.38,dy=hip[1],black='#1b191d',look=lookOf(p),ha=look?look[1]:p.i===1&&p.team.id%2===1?'#6c4029':'#201a1a'
   body.position.set(p.x,p.y,p.z);body.rotation.y=p.angle;const build=buildOf(p);body.scale.set(k*build,k,k*build);body.updateMatrix()
   shadow.visible=true;shadow.position.set(p.x,.037,p.z)
   shadow.scale.set(4.3+p.y*.46,2.85+p.y*.2,1)
@@ -179,18 +179,24 @@ export function build3D(canvas,gl,g,bytes){
   worker.position.fromArray(head);worker.rotation.set(0,turn,0);worker.scale.set(.955+.011*style,1,.99)
   worker.updateMatrix();face.matrix.multiplyMatrices(body.matrix,worker.matrix)
   face.matrixAutoUpdate=false;face.matrixWorldNeedsUpdate=true;face.visible=true
-  const curls=style%4===2||style===5
-  dot(ha,[hx,hy+.287,hz-.055],.331,curls?.268:.19,.388)
+  const tall=look?look[2]:0,curls=look?tall>6:style%4===2||style===5
+  if(!look)dot(ha,[hx,hy+.287,hz-.055],.331,curls?.268:.19,.388)
+  else if(tall)dot(ha,[hx,hy+.225+tall*.008,hz-.052],.299+tall*.0045,.165+tall*.0125,.338+tall*.005)
+  if(look?.[3])for(let j=0;j<11;j++){
+   // Shoulder-length hair: strands from the crown down the sides and back.
+   const sx=Math.cos((j/10)*Math.PI)*.315,sz=-.09-Math.sin((j/10)*Math.PI)*.25
+   limb([hx+sx*.8,hy+.24,hz+sz*.7],[hx+sx*1.06,hy-.33-.05*Math.sin(p.step+j)*p.gait,hz+sz-.03-.05*p.gait],.062,ha)
+  }
   const detail=g.replay||p===g.human||g.prefs.graphics===5||g.prefs.graphics!==2&&camera.position.distanceToSquared(body.position)<3800
   if(curls&&detail){
    for(let j=0;j<22;j++){
     const u=j*.043,a=j*2.4,r=.33*Math.sqrt(1-u*u)
     dot(j%3?ha:'#2c2220',[hx+r*Math.sin(a),hy+.244+u*.236,hz-.05+r*1.14*Math.cos(a)],.104,.114,.108)
    }
-  }else if(style%4===3){
+  }else if(!look&&style%4===3){
    for(let j=-3;j<=3;j++)dot(ha,[hx+j*.079,hy+.328-j*j*.012,hz-.058],.055,.16,.34-j*j*.012)
   }
-  if(style===2||style===7)dot(co.trim,[hx,hy+.19,hz-.038],.35,.083,.424)
+  if(!look&&(style===2||style===7))dot(co.trim,[hx,hy+.19,hz-.038],.35,.083,.424)
   for(const {s,thigh,knee,foot,sh,elbow,hand} of limbs){
    const sole=contact[s===1?1:0]
    sole.visible=true;sole.position.set(foot[0],0,foot[2]+.13).applyMatrix4(body.matrix);sole.position.y=.048

@@ -23,9 +23,12 @@ export const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
 export function lastName(p){
  const parts=p.n.split(' ');return parts.slice(parts.length>1?1:0).join(' ')
 }
+// Skin, hair and beard read from each player's portrait (tools/build-looks.py).
+export let looks={}
+const looksReady=fetch('looks.json').then(r=>r.json()).then(d=>{looks=d}).catch(()=>{})
 const lineupStore=get('lineups',{})
 export let loaded=false
-export const ready=fetch('rosters.json').then(r=>r.json()).then(rows=>{
+export const ready=Promise.all([fetch('rosters.json').then(r=>r.json()),looksReady]).then(([rows])=>{
  if(!rows?.length)throw Error('Roster data unavailable')
  rows.forEach((r,i)=>{
   const t=teams[i];if(t.year===2027)t.q=feed[t.abbr];t.source=r.url;t.roster=r.list.map((p,j)=>rate(p,j,t))

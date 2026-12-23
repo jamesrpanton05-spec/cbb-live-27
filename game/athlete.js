@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {random} from './data.js'
-import {darker,skin,surface} from './art.js'
+import {darker,skin,surface,lookOf,mixColor} from './art.js'
 // Cross sections from sole to crown. +Z points forward. Seam is at the back.
 export function shape(rings,segments=20,creases=0){
  const verts=[],uv=[],tri=[]
@@ -32,7 +32,7 @@ export const torso=()=>shape([[-.50,.58,.37],[-.46,.625,.39],[-.423,.67,.408],[-
 export const skull=()=>shape([[-.47,.048,.08,.20],[-.44,.15,.186,.129],[-.35,.248,.266,.054],[-.24,.286,.336,.004],[-.109,.325,.375,-.012],[-.054,.332,.378,-.026],[.01,.332,.385,-.039],[.099,.328,.411,-.047],[.24,.319,.386,-.045],[.33,.281,.329,-.045],[.408,.18,.213,-.05],[.446,0,0,-.06]],56)
 export const profile=p=>(p.team.id*13+p.i*7+p.t*3+Number(p.number||0))%10
 export function complexion(p){
- const type=profile(p),r=random(657+type),c=surface(512,256),base=skin(p)
+ const type=profile(p),look=lookOf(p),r=random(657+type),c=surface(512,256),base=skin(p),hair=look?look[1]:'#181517'
  c.fillStyle=base;c.fillRect(0,0,512,256)
  function oval(x,y,w,h,col,a=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,a,0,Math.PI*2);c.fill()}
  function soft(x,y,w,h,col){
@@ -51,14 +51,14 @@ export function complexion(p){
   oval(256+s*8,151,5,2.8,'#3a1c19')
  }
  soft(256,138,9,21,'#ffe8ce59');soft(256,161,5,9,'#41161272')
- if(type%3!==1){
-  const beard=type%3===0
-  c.fillStyle=beard?'#191415e6':'#180f1146'
+ if(look?look[4]>1:type%3!==1){
+  const beard=look?look[4]>5:type%3===0
+  c.fillStyle=look?darker(hair,.35)+(beard?'d9':look[4]>3?'70':'34'):beard?'#191415e6':'#180f1146'
   c.beginPath();c.moveTo(0,140);c.lineTo(165,113);c.bezierCurveTo(177,197,227,172,240,206);c.lineTo(270,206);c.bezierCurveTo(296,169,336,198,348,113);c.lineTo(512,140);c.lineTo(512,256);c.lineTo(0,256);c.fill()
   if(beard)for(let s of [-1,1])oval(256+15*s,168,18,5.5,'#211719',s*.25)
  }
  oval(256,180,23,6,darker(base,.39));oval(256,186,20,5,'#ab635e9e');oval(256,181,25,1.8,'#351818')
- c.fillStyle='#181517';c.beginPath();c.moveTo(0,155);c.lineTo(154,135);c.lineTo(186,72);c.lineTo(200,53);c.lineTo(256,58);c.lineTo(316,51);c.lineTo(337,81);c.lineTo(350,137);c.lineTo(512,155);c.lineTo(512,0);c.lineTo(0,0);c.fill()
+ c.fillStyle=look&&!look[2]?mixColor(base,hair,.45):hair;c.beginPath();c.moveTo(0,155);c.lineTo(154,135);c.lineTo(186,72);c.lineTo(200,53);c.lineTo(256,58);c.lineTo(316,51);c.lineTo(337,81);c.lineTo(350,137);c.lineTo(512,155);c.lineTo(512,0);c.lineTo(0,0);c.fill()
  for(let j=0;j<12000;j++){c.fillStyle=r()<.5?'#fff1':'#0002';c.fillRect(512*r(),256*r(),1,1)}
  return c.canvas
 }

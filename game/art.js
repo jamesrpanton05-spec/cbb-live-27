@@ -1,4 +1,5 @@
 import {random,clamp} from './data.js'
+import {looks} from './players.js'
 export function surface(w,h){
  const c=document.createElement('canvas')
  c.width=w;c.height=h
@@ -11,7 +12,9 @@ export function jersey(p){
  const t=p.team,white=p.t===0
  return {base:white?'#fffdf7':t.color,trim:white?t.color:t.trim,ink:white?darker(t.color,.34):'#ffffff',alt:white?darker(t.color,.55):t.trim}
 }
+export const lookOf=p=>!p.ref&&p.card?looks[p.card.photo]:null
 export function skin(p){
+ const look=lookOf(p);if(look)return look[0]
  const palette=['#7c422a','#aa6745','#673521','#d3916a','#f4bd91','#965435','#683a29','#e9ad85','#87482e','#a75c38']
  return palette[(p.team.id*3+p.i*7+p.t*2)%palette.length]
 }
