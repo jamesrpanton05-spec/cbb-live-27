@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#090a0d">
+<title>CBB LIVE 27 • Powered by CBBQuant</title>
+<meta name="description" content="Take the court in CBB Live, a five-on-five college basketball game from CBBQuant. Play now, cross eras, take on the bracket or practice your jumper.">
+<link rel="icon" href="img/ball.svg">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/cover.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="court.css">
+<link rel="stylesheet" href="roster.css">
+<link rel="stylesheet" href="emblems.css">
+<link rel="stylesheet" href="venues.css">
+</head>
+<body>
+<main id="app">
+<div id="pages"></div>
+<div id="arena" hidden>
+<div id="scene"></div><canvas id="hud"></canvas>
+<div id="overlay"></div><div id="touch"></div>
+</div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

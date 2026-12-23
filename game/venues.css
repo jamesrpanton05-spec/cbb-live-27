@@ -1,0 +1,84 @@
+.page.pregame:before{background:linear-gradient(180deg,rgba(3,6,11,.70),rgba(8,12,22,.37) 40%,rgba(5,8,13,.68) 70%,#080b10ed),var(--building) center 44%/cover;filter:none}
+.page.pregame section.content{gap:clamp(12px,2.45vh,2rem);justify-content:safe center}
+.pregame .subtitle{color:#e2e3e9;text-shadow:0 2px 6px #000}
+.pregame .title,.pregame .vs{text-shadow:0 3px 14px #0009}
+.pregame .teamtile{box-shadow:0 9px 30px #0005}
+.pregame .teamtile:before{background:linear-gradient(0deg,#080d16 0%,#080d16f5 11%,#080d16aa 54%,#0c121bc2),linear-gradient(45deg,#0b0e117a,var(--tc)),var(--home) center/cover}
+.venueStrip{display:flex;gap:.7rem;align-items:center;justify-content:space-between;padding:.62rem .92rem .62rem .64rem;border:1px solid #ffffff30;background:linear-gradient(104deg,#10141cef,#080b11eb);border-radius:10px}
+.courtInfo{display:flex;align-items:center;text-align:left;gap:1rem;min-width:0}
+.courtInfo>span{min-width:0;display:grid;gap:.2rem}
+.courtInfo img{width:clamp(5rem,8.9vw,9rem);height:clamp(2.8rem,6vh,4rem);object-fit:cover;border-radius:.28rem}
+.courtInfo strong{font:1.42rem/1.1 var(--head);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.courtInfo small{font-size:.92rem;font-weight:500;color:#c4c8cd}
+.courtInfo .ico{width:1rem;transform:rotate(180deg);color:var(--accent)}
+.courtInfo:hover strong{color:#ff8b56}
+.venueTabs{display:flex;gap:.25rem;padding:.26rem;border-radius:8px;border:1px solid #ffffff26;background:#05070e;flex:none}
+.venueTabs button{display:flex;justify-content:center;align-items:center;gap:.42em;font-size:clamp(.85rem,1.18vw,1.11rem);font-weight:650;white-space:nowrap;padding:.8em 1.07em;border-radius:5px;color:#cbced5}
+.venueTabs .ico{width:1.13em;height:1.13em}
+.venueTabs button:hover{background:#272d36;color:white}
+.venueTabs button[aria-pressed=true]{background:#fff4ea;color:#10151d}
+.venueTabs button[aria-pressed=true] .ico{color:#de5115}
+.venueTabs button[data-index="2"][aria-pressed=true]{background:#94f2dd;color:#091b20}
+.venueTabs button[data-index="2"][aria-pressed=true] .ico{color:#154844}
+.venueScene{border-radius:9px;position:relative;overflow:hidden;background:var(--building) center/cover;min-height:clamp(170px,40vh,370px);display:flex;align-items:flex-end}
+.venueScene::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 33%,#04080a4a 56%,#06080ce6)}
+.venueScene>div{position:relative;padding:1.45rem;display:flex;gap:.42rem;flex-direction:column}
+.venueScene strong{font:clamp(1.4em,3.4vw,2.6rem)/1 var(--display);text-transform:uppercase;transform:skew(-6deg)}
+.venueScene span{font-weight:600;color:#d6d9dc}
+.detroitBadge{clip-path:polygon(50% 0,56% .7%,60.5% 3%,63% 7.8%,73% 7.8%,76% 9%,78% 11.5%,99.6% 46.8%,100% 51%,78% 87%,75.5% 89.4%,72.5% 90.7%,64% 90.7%,61% 95%,56.5% 98.4%,50% 100%,43% 98.5%,39% 96%,36% 90.7%,27.5% 90.7%,24% 89%,21.7% 87%,0 51%,.25% 47%,22% 11.5%,25% 9%,28% 7.8%,37% 7.8%,39.7% 3%,44% .7%);width:clamp(3.8rem,9vw,7.3rem);height:auto}
+.venueScene .detroitBadge{position:absolute;right:5%;bottom:9%}
+.venueDialog{display:flex;justify-content:center}
+.venueSource{display:flex;align-items:center;justify-content:space-between;gap:.65rem;font-size:.92rem}
+.venueSource a{white-space:nowrap}
+.page.rosterPage:before{background:linear-gradient(0deg,#070b13 0%,#080c14a8 45%,#0a0e16ad 70%),linear-gradient(135deg,var(--tc),#080e150d 72%),var(--building) center/cover;opacity:.52}
+.courtLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:1rem;background:linear-gradient(#0006,#0007,#000b),var(--building) center/cover}
+.courtLoad h2{font:clamp(2rem,5vw,5rem)/1.06 var(--display);text-transform:uppercase;transform:skew(-7deg);text-shadow:0 2px 6px #000}
+.courtLoad p{font:1.3rem/1 var(--head);letter-spacing:.15em;text-transform:uppercase}
+.siteTag{display:block;font:1rem var(--head);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 8px #000;color:#ff9754;max-width:9.7vw;white-space:normal;line-height:1.13}
+.gametag .siteTag{font-size:clamp(.8rem,1.11vw,1rem);margin-top:.12rem}
+.pauseVenue{font-size:1rem;display:flex;gap:.6rem;align-items:center;color:#bec6d0}.pauseVenue .ico{color:var(--accent)}
+@media(max-width:1050px){
+ .venueTabs button{padding:.8em .68em}
+ .courtInfo strong{font-size:1.22rem}
+ .courtInfo{gap:.7rem}
+ .siteTag{display:none}
+}
+@media(max-width:840px) and (min-width:671px){
+ .venueTabs button{padding:.73em .62em}
+ .venueTabs button .ico,.courtInfo>.ico{display:none}
+ .venueStrip{padding:.44rem}
+ .courtInfo img{width:4rem}
+}
+@media(max-width:670px){
+ .page.pregame section.content{gap:clamp(.5rem,1.6vh,1rem);padding:1.4vh 0}
+ .venueStrip{flex-direction:column;align-items:stretch;padding:.48rem;gap:.5rem}
+ .courtInfo{gap:.6rem}.courtInfo img{height:2.35rem;width:4.1rem}
+ .courtInfo strong{font-size:1.07rem}.courtInfo>span{gap:.03rem}.courtInfo small{font-size:.81rem}
+ .courtInfo>.ico{margin-left:auto;margin-right:.44rem}
+ .venueTabs{padding:.14rem;gap:.12rem;align-items:stretch;width:100%}
+ .venueTabs button{padding:.68em .35em;font-size:clamp(.7rem,3.4vw,.94rem);flex:1}
+ .venueTabs button .ico{display:none}
+ .venueScene>div{padding:1rem}
+ .venueSource{font-size:.84rem}
+ .pregame .startrow{gap:1.4vh}
+}
+@media(max-height:775px) and (min-width:671px){
+ .pregame .teamtile .sName{margin:1.9vh 0}
+ .pregame .teamtile .tileMain{padding-block:1rem}
+ .venueStrip{padding-block:.42rem}
+ .venueTabs button{padding-block:.66em}
+ .pregame .optionsRow button{padding:.6em;min-height:2.95rem}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .page.pregame section.content{gap:.57rem;padding:.65rem 0}
+ .pregame .teamtile .tileMain{padding-block:.36rem}
+ .pregame .teamtile .sName{margin:.12rem 0}
+ .pregame .optionsRow button{min-height:2.2rem;padding-block:.25rem}
+ .venueStrip{padding:.24rem .52rem}.courtInfo img{height:2rem;width:3.6rem}
+ .courtInfo>span{gap:0}.courtInfo small{font-size:.76rem}
+ .venueTabs button{padding-block:.54em}
+ .pregame .bigbtn{min-width:9rem}
+}
+.venueTabs button{padding-inline:.58em}
+@media(max-width:1100px){.venueTabs .ico{display:none}}
+@media(max-width:600px){.venueTabs{display:grid;grid-template-columns:1fr 1fr}}
