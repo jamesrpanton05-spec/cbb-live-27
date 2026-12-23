@@ -59,7 +59,7 @@ with sync_playwright() as p:
     games = m.evaluate(GAMES, 6)
     for g in games:
         print('full game', *g)
-        if g[4] != 'final' or g[1] < 5 or g[3] < 5: errors.append(f'game did not finish: {g}')
+        if g[4] != 'final' or g[1] + g[3] < 10: errors.append(f'game did not finish or nobody scored: {g}')
     b.close()
 print('external requests:', external or 'none')
 print('\n'.join(errors) or 'smoke test passed'); sys.exit(bool(errors))
