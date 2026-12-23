@@ -1,4 +1,5 @@
 name: Deploy play.cbbquant.com
+# Requires Settings > Pages > Source: GitHub Actions.
 # Publishes game/ to GitHub Pages. This repository is separate from cbbquant, so a
 # failed game build can never touch cbbquant.com or its data and social automation.
 on:

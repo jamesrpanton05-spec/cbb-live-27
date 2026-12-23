@@ -16,20 +16,13 @@ docs/        ASSESSMENT.md, CHATGPT_EXPORT_CHECKLIST.md, RIGHTS_AND_ASSETS.md
 .github/     pages.yml (deploy), data-sync.yml (daily data), import-legacy-assets.yml (run once)
 ```
 
-Git history: the **first commit is the exact game recovered from the live site**. Every change since is a separate commit.
+Git history: the **first commit is the game code recovered from the original site**. Its media was added back in a later commit.
 
-## Go live (one time, about 10 minutes)
+## Deployment
 
-1. **Create the repository** `jamesrpanton05-spec/cbb-live-27` on GitHub (Public, empty, no README), then push this folder:
-   ```
-   git remote add origin https://github.com/jamesrpanton05-spec/cbb-live-27.git
-   git push -u origin main
-   ```
-2. **Pages:** Settings → Pages → Source: **GitHub Actions**. The `Deploy play.cbbquant.com` workflow runs on the push.
-3. **DNS:** wherever cbbquant.com's DNS is managed, add a record: `CNAME  play  →  jamesrpanton05-spec.github.io`. Leave the existing cbbquant.com records alone.
-4. Back in Settings → Pages, set the custom domain to `play.cbbquant.com` (it's already in `game/CNAME`) and tick **Enforce HTTPS** once the certificate is issued.
-5. **Actions → Import legacy assets (one time) → Run workflow.** This copies the remaining arena photos, portraits and songs from the old site.
-6. Merge the **CBB LIVE tab** into cbbquant (the `cbb-live-tab` patch) only once play.cbbquant.com loads, so the tab never points to a dead link.
+Every push to `main` that touches `game/` runs **Deploy play.cbbquant.com**, which checks the files and publishes `game/` to GitHub Pages (Settings > Pages > Source: GitHub Actions). The `v9` branch never deploys.
+
+The custom domain is set in Settings > Pages, not by `game/CNAME`, and needs one DNS record at Namecheap: `CNAME  play  ->  jamesrpanton05-spec.github.io`.
 
 ## Data connection
 
