@@ -57,6 +57,18 @@ export function build3D(canvas,gl,g,bytes,lib){
   const near=33+rows*2.65+9,far=57+rows*2.65+9
   deck(2*far,near,0);deck(2*far,near,PI);deck(2*near,far,PI/2);deck(2*near,far,-PI/2)
  }
+ // Roof steel, catwalks and hung lights. Round buildings get radial ribs, the rest get straight trusses.
+ if(!g.practice&&g.prefs.graphics!==2){
+  const round=home.layout.plan==='round'||home.layout.plan==='dome',bars=[],lamps=[],o=new T.Object3D(),y=round?58:52
+  const bar=(x,h,z,l,w,t,ry=0,rz=0)=>{o.position.set(x,h,z);o.rotation.set(0,ry,rz,'YXZ');o.scale.set(l,t,w);o.updateMatrix();bars.push(o.matrix.clone())}
+  if(round)for(let i=0;i<20;i++){const a=i*PI/10;bar(Math.cos(a)*48,y-7,Math.sin(a)*48,92,.9,1.4,-a,-.2)}
+  if(round)for(const [R,h] of [[28,y-2.6],[56,y-8.6],[84,y-14.4]])for(let i=0;i<36;i++){const a=i*PI/18;bar(Math.cos(a)*R,h,Math.sin(a)*R,.7,R*.176,.7,-a)}
+  if(!round)for(let i=-6;i<=6;i++){const x=i*15;bar(x,y,0,1,150,1);bar(x,y-6,0,.8,150,.8);for(let j=-9;j<=9;j++){o.position.set(x,y-3,j*8);o.rotation.set((j%2?1:-1)*.86,0,0);o.scale.set(.4,7.6,.4);o.updateMatrix();bars.push(o.matrix.clone())}}
+  for(const z of [-22,22]){bar(0,y-10,z,120,2.4,.35);for(const s of [-1.2,1.2])bar(0,y-8.2,z+s,120,.12,.12)}
+  for(const z of [-22,22])for(let i=-9;i<=9;i++){o.position.set(i*6,y-11,z);o.rotation.set(z>0?.35:-.35,0,0);o.scale.set(1.5,.9,1.5);o.updateMatrix();lamps.push(o.matrix.clone())}
+  const steel=keep(new T.InstancedMesh(boxG,matte('#2b2f38'),bars.length)),glow=keep(new T.InstancedMesh(boxG,keep(new T.MeshBasicMaterial({color:new T.Color(3.2,3.1,2.8)})),lamps.length))
+  bars.forEach((m,i)=>steel.setMatrixAt(i,m));lamps.forEach((m,i)=>glow.setMatrixAt(i,m));scene.add(steel,glow)
+ }
  const audience=bowl(scene,g,keep),sponsors=decal(ads(home)),baseline=decal(ads(home))
  for(let side of [-1,1]){
   box(scene,'#090a0d',0,1.48,side*30,112,3,.74)
@@ -250,16 +262,16 @@ export function build3D(canvas,gl,g,bytes,lib){
   panel(screen,d*(offset-.76),18,0,23.4,7.6,-d*PI/2)
  }
  const suspended=new T.Group();scene.add(suspended)
- if(['ILL','PUR'].includes(home.abbr)){
-  const pur=home.abbr==='PUR',height=pur?34:39,span=pur?17:21
+ if(!g.practice&&g.prefs.graphics!==2){
+  const pur=home.abbr==='PUR',ill=home.abbr==='ILL',height=pur?34:39,span=pur?17:ill?21:home.layout.plan==='compact'||home.layout.plan==='gallery'?14:19
   box(suspended,'#101216',0,height,0,span,10,span)
-  box(suspended,pur?'#cdb987':'#f14b1c',0,height-5.1,0,span+.5,.45,span+.5)
+  box(suspended,pur?'#cdb987':ill?'#f14b1c':home.color,0,height-5.1,0,span+.5,.45,span+.5)
   for(let i=0;i<4;i++){
    const angle=i*PI/2,r=span/2+.04
    const m=scale(suspended,planeG,screen,Math.sin(angle)*r,height,Math.cos(angle)*r,span-.4,7.4,1)
    m.rotation.y=angle
   }
-  sun.intensity=pur?1.8:2.01
+  if(ill||pur)sun.intensity=pur?1.8:2.01
   if(pur)ambient.color.set('#ffe9cc')
  }
  scene.traverse(obj=>{
@@ -354,5 +366,5 @@ export function build3D(canvas,gl,g,bytes,lib){
   audience(camera,dt);reflect();composite()
  }
  function resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,quality,Math.sqrt(cap/(w*h))));renderer.setSize(w,h,false)}
- return {draw,resize,view,destroy(){resources.forEach(m=>m.dispose?.());renderer.dispose()}}
+ return {draw,resize,view,info:()=>renderer.info,destroy(){resources.forEach(m=>m.dispose?.());renderer.dispose()}}
 }

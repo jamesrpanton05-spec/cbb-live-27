@@ -33,8 +33,8 @@ function move(p,x,z,dt){
  const kSpeed=Math.min(1,top/Math.max(.1,length(x,z)))
  x*=kSpeed;z*=kSpeed
  const reversing=p.vx*x+p.vz*z<0
- const k=1-Math.exp(-dt*(reversing?7.6:x===0&&z===0?14:10.8))
- const cap=(p.jump?22:p.ath.accel*(.64+.36*p.gas)*(p.dash>0?1.32:1))*dt
+ const k=1-Math.exp(-dt*(reversing?(p.user?11:7.6):x===0&&z===0?(p.user?17:14):p.user?13:10.8))
+ const cap=(p.jump?22:p.ath.accel*(.64+.36*p.gas)*(p.dash>0?1.32:1)*(p.user?1.16:1))*dt
  const demand=length(x-p.vx,z-p.vz)*k
  const blend=k*Math.min(1,cap/Math.max(.001,demand))
  p.vx=mix(p.vx,x,blend);p.vz=mix(p.vz,z,blend)
@@ -162,6 +162,14 @@ export class Match{
   if(this.phase==='dead')return
   if(this.ft){if(!this.off&&action==='shoot')this.crew.startFT(this);return}
   const h=this.human,o=this.owner
+  // A press that lands a moment early (mid-crossover, while a pass is on its way) is kept and played as
+  // soon as it is possible, instead of being dropped.
+  if(!input.queued&&!this.throwIn&&!this.practice){
+   const coming=this.flight?.type==='pass'&&!this.off
+   if(action==='move'&&(this.off?h.rest>0&&h.rest<.22:coming||!this.flight&&!this.charge&&h.rest>0&&h.rest<.3)||(action==='pass'||typeof action==='number')&&coming||action==='shoot'&&this.off&&h.rest>=.25&&h.rest<.42){
+    this.queue={action,input:{...input,queued:true},until:this.anim+(coming?.5:.32)};return
+   }
+  }
   if(this.throwIn){
    if(!this.off&&(action==='pass'||typeof action==='number')){
     const target=typeof action==='number'?this.sides[0][action]:this.pickPass(h,input)
@@ -506,6 +514,22 @@ export class Match{
    return
   }
   const needThree=this.period>1&&margin<=-3&&this.time<10
+  // Drive and kick: when help collapses on a drive, find the best open shooter (by his real 3P% and volume).
+  if(!danger&&!needThree&&d>4.6&&d<15&&this.passes<6&&this.clock>2.2){
+   const help=this.sides[0].filter(q=>dist(q,p)<6.2).length
+   if(help>1&&open<.62){
+    const value=a=>{const q=a.card?.q,skill=q?.p3!=null&&(q.p3a||0)>.7?q.p3*Math.min(1,.55+(q.p3a||0)*.13):a.team.year<1986?22:30;return (1-this.contest(a))*1.5*skill/33-(this.contest(a)>.6?1:0)}
+    const kick=this.sides[1].filter(a=>a!==p&&arc(a,-1)&&dist(a,p)>9).sort((a,b)=>value(b)-value(a))[0]
+    if(kick&&value(kick)>.55&&rng()<.34+.12*this.diff){this.pass(kick);this.aiTimer=.16+rng()*.2;return}
+   }
+  }
+  // Non-shooters pass up the three when there is time to find something better.
+  const range=p.card?.q
+  if(!danger&&!needThree&&d>21.6&&range&&this.clock>6&&this.passes<5&&((range.p3a||0)<.7||range.p3!=null&&range.p3<25)&&this.contest()<.75){
+   const better=this.pickPass(p)
+   if(better&&better.x<-9){this.pass(better);return}
+   this.aiPlan=.1
+  }
   const drive=!needThree&&(p.i>=3||p.team.year<1986||this.aiPlan<clamp(.44+(p.team.off-p.team.three)*.021,.16,.84))
   if(needThree&&d<22.3&&!danger&&this.passes<4){
    const shooter=this.sides[1].filter(a=>a!==p&&arc(a,-1)).sort((a,b)=>b.team.three-a.team.three)[0]
@@ -547,7 +571,10 @@ export class Match{
     return
    }
    if(p===o){move(p,0,0,dt);return}
-   const inside=Math.abs(p.x-this.rim)<19||p.i>2
+   // Teams that live on the glass send wings; low offensive-rebound teams get back on defense.
+   const glass=p.team.q?.orb??35,wing=atk&&p.i>0&&p.i<3
+   const inside=wing?glass>39&&Math.abs(p.x-this.rim)<27:atk&&p.i===0?false:Math.abs(p.x-this.rim)<19||p.i>2
+   if(atk&&!inside&&(p.i===0||glass<33)){go(d*(p.i===0?-2:6),p.z*.5,p.ath.speed*.82);return}
    go(this.rim-d*(inside?3+p.i%2:22),inside?(p.i%2?-4:4):p.z*.76,inside?11:5)
    return
   }
@@ -648,6 +675,11 @@ export class Match{
   if(this.throwIn){this.crew.throwStep(this,dt);return}
   if(this.ft){this.crew.free(this,dt);return}
   this.elapsed+=dt;this.posTime+=dt;this.cool-=dt
+  if(this.queue){
+   const q=this.queue,h=this.human,free=!this.flight&&!this.charge,ok=q.action==='move'?h.rest<=0&&(this.off||free):q.action==='shoot'?h.rest<.25:free&&!this.off
+   if(this.anim>q.until||this.phase==='dead')this.queue=null
+   else if(ok){this.queue=null;this.press(q.action,{...q.input,x:input.x||q.input.x,z:input.z||q.input.z})}
+  }
   const dead=this.phase==='dead',rebound=this.flight?.type==='rebound'
   if(!dead&&!this.practice&&!this.flight?.inbound){
    this.time=Math.max(0,this.time-dt)
@@ -681,7 +713,7 @@ export class Match{
   if(!dead)readScreen(this)
   const ix=input.x||0,iz=input.z||0,mag=length(ix,iz)
   for(const p of this.people){
-   const o=this.owner,h=p===this.human
+   const o=this.owner,h=p===this.human;p.user=h
    p.handling=p===o&&!this.flight&&!dead;condition(p,dt,!dead,p.handling)
    p.jump=Math.max(0,p.jump-dt);p.rest=Math.max(0,p.rest-dt);p.dash=Math.max(0,p.dash-dt);p.reach=Math.max(0,p.reach-dt);p.follow=Math.max(0,p.follow-dt)
    p.y=p.jump?4*(p.jump/p.hang)*(1-p.jump/p.hang)*p.height:0
