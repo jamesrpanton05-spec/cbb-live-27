@@ -82,7 +82,7 @@
 @media(min-width:835px) and (min-aspect-ratio:1/1) and (min-height:500px){
  .scorebar{font-size:clamp(.95rem,1.32vw,1.55rem);height:clamp(3.25rem,7.5vh,5.3rem)}
  .scoreteam{gap:.53em;padding:0 .8em 0 .45em;min-width:8.4em}
- .scoreteam .crest{display:block;flex:none;width:2.45em;filter:drop-shadow(1px 3px 3px #0005);margin-right:-.28em}
+ .scoreteam .crest{display:block;flex:none;width:2.45em;filter:drop-shadow(1px 3px 3px #0005);mask-image:radial-gradient(#000 50%,transparent 69%);margin-right:-.28em}
  .scoreteam strong{margin-left:auto}
  #arena:not(.touch) .scorebar{left:auto;right:2.2vw;transform:none}
  .livehelp{top:auto;bottom:3.2vh;left:2.2vw;transform:none;gap:1em;font-size:clamp(.82rem,1vw,1.1rem)}

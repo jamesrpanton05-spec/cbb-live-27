@@ -50,9 +50,9 @@ header{position:relative;z-index:2;height:clamp(64px,11.2vh,120px);display:flex;
 .heroMode.isOn .caption{background:var(--accent);color:#100f0e;text-shadow:none;padding-top:.32em;padding-bottom:.4em;right:-4%;left:-4%;padding-left:11%;transform:skew(0);font-family:var(--head)}
 .heroMode.isOn .caption>*{transform:skew(6deg)}
 .heroMode.isOn:before{background:linear-gradient(transparent 46%,#1010139c 80%)}
-.heroMode .today{background-image:url(img/today.webp);background-position:50% 82%}
-.heroMode .eras{background-image:url(img/eras.webp);background-position:50% 78%}
-.heroMode .cup{background-image:url(img/trophy.webp);background-position:center 12%}
+.heroMode .today{background-image:url(img/today.webp);background-position:50% 18%}
+.heroMode .eras{background-image:url(img/eras.webp);background-position:50% 16%}
+.heroMode .cup{background-image:url(img/trophy.webp);background-position:center 24%}
 .heroMode .gym{background-image:url(img/modes.webp);background-position:center bottom;background-size:max(100%,29vw) auto}
 .lobbyfoot{height:10.8%;position:absolute;inset:auto var(--pad) 0}
 .hint{gap:1.6rem;color:#c0c1c4;font-size:clamp(.88rem,1.04vw,1.2rem)}

@@ -5,7 +5,7 @@ export function unlock(on){
  try{
   if(!context){
    context=new (window.AudioContext||window.webkitAudioContext)()
-   for(const id of ['cheer','chant'])fetch('audio/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).then(a=>bank[id]=a).catch(()=>{})
+   for(const id of [3022,438])fetch('audio/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).then(a=>bank[id]=a).catch(()=>{})
    master=context.createGain();master.connect(context.destination)
    buf=context.createBuffer(1,context.sampleRate*2,context.sampleRate)
    const a=buf.getChannelData(0)
@@ -69,12 +69,12 @@ export function arenaSound(g){
    const n=s.score-prev[i];prev[i]=s.score
    if(n>0&&!g.practice){
     peak=home&&i? .13:n===3?1.3:1
-    if(peak>.5){cheer('cheer',.94,3.9);rush(865,1.94,.52,.23,1.8);rush(2100,1.95,.2,.36);tone(1700,2360,.54,.028,'sine',.26)}
+    if(peak>.5){cheer(3022,.94,3.9);rush(865,1.94,.52,.23,1.8);rush(2100,1.95,.2,.36);tone(1700,2360,.54,.028,'sine',.26)}
    }
   })
   if(steals!==g.stats[0].stl+g.stats[1].stl){
    steals=g.stats[0].stl+g.stats[1].stl
-   if(!home||!g.off)cheer('cheer',.65,1.82)
+   if(!home||!g.off)cheer(3022,.65,1.82)
    else rush(345,1.5,.47,.2,2)
   }
   const tight=g.time<25&&Math.abs(prev[0]-prev[1])<6
@@ -82,7 +82,7 @@ export function arenaSound(g){
   peak=Math.max(0,peak-dt*.34);beat-=dt
   if(beat<=0&&!g.practice){
    beat=tempo*(tight?.84:1);last=(last+1)%8
-   if(defense&&last===0)cheer('chant',.68,tempo*7.5)
+   if(defense&&last===0)cheer(438,.68,tempo*7.5)
    if(defense||peak>.35){
     if(last%4<2){tone(93,45,.31,.31);rush(last%2?840:550,.45,.32,.08,2)}
     else {rush(2400,.16,.26);tone(105,44,.17,.14)}
@@ -97,7 +97,8 @@ export function arenaSound(g){
  return {tick,stop}
 }
 
-// Original instrumentals and crowd sounds, synthesized by tools/art/audio.py.
+// Original instrumentals, 142 and 130 BPM. Stadium recordings from Mixkit
+// https://mixkit.co/free-sound-effects/stadium/ (2111, 438, 3022).
 let playing=false,music=true,crowds=true,testTimer,testing=false
 const bed=new Audio(),bank={}
 let index=0,level=.64
@@ -107,7 +108,7 @@ export function selectTrack(i){index=i;mix()}
 export function skip(){selectTrack((index+1)%tracks.length)}
 export function opening(opts){index=0;soundtrack(false,opts);bed.currentTime=0}
 function mix(){
- const src=playing?'bed':tracks[index][0]
+ const src=playing?'2111':tracks[index][0]
  bed.loop=playing
  bed.onended=playing?null:skip
  if(bed.dataset.clip!==src){bed.dataset.clip=src;bed.src='audio/'+src+'.mp3'}
@@ -122,7 +123,7 @@ export function soundtrack(match,opts){
 export function sample(){
  unlock(true);testing=true;mix()
  audio('bounce')
- const clip=new Audio('audio/cheer.mp3')
+ const clip=new Audio('audio/3022.mp3')
  clip.play().catch(()=>{})
  setTimeout(()=>{clip.pause();testing=false;mix()},3000)
 }

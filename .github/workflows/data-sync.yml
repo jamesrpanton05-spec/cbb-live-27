@@ -6,6 +6,9 @@ name: Sync CBBQuant data
 on:
   schedule:
     - cron: '41 12 * * *'   # 6:41 AM Central (CST)
+  push:                     # also run when this file changes
+    branches: [main]
+    paths: ['.github/workflows/data-sync.yml']
   workflow_dispatch:
 permissions:
   contents: write
