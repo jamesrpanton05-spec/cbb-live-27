@@ -49,6 +49,25 @@ with sync_playwright() as p:
         snap(pg, f'court{kind}'); pg.keyboard.press('Escape'); pg.wait_for_timeout(600); act('quit'); pg.wait_for_timeout(300)
         if pg.locator('[data-action=leave]').count(): act('leave')
         pg.wait_for_timeout(500)
+    act('back')
+    # Matchups: random by default, favorite is always home, hand-picked teams stay
+    home = lambda: pg.eval_on_selector_all('.teamtile', 'e=>e.map(x=>x.dataset.abbr)')
+    def visits(mode, n):
+        out = []
+        for _ in range(n): pg.reload(); pg.wait_for_timeout(350); pg.click(f'[data-action=mode][data-index="{mode}"]'); pg.wait_for_timeout(120); out.append(home())
+        return out
+    for mode in (0, 1):
+        v = visits(mode, 8)
+        if len({x[0] for x in v}) < 3 or any(x[0] == x[1] for x in v): errors.append(f'mode {mode} is not random: {v}')
+    fav = home()[0]; pg.click(f'[data-action=favorite][data-school="{fav}"]')
+    for mode in (0, 1):
+        v = visits(mode, 6)
+        if {x[0] for x in v} != {fav} or any(x[1] == fav for x in v): errors.append(f'favorite {fav} not home in mode {mode}: {v}')
+    print('favorite', fav, 'era opponents', [x[1] for x in v]); snap(pg, 'favorite')
+    act('team1'); pg.click('.picker >> nth=3'); a1 = home(); act('back'); pg.click('[data-action=mode][data-index="1"]'); pg.wait_for_timeout(200)
+    if home() != a1: errors.append('hand-picked matchup was lost')
+    act('lineup0'); pg.wait_for_timeout(300); snap(pg, 'favorite-roster'); act('favorite'); act('back')
+    if pg.evaluate("localStorage.getItem('cbbLive.1.favorite')") != 'null': errors.append('favorite not removed')
     act('back'); pg.click('[data-action=mode][data-index="1"]'); pg.wait_for_timeout(500); snap(pg, 'era'); act('back')
     pg.click('[data-action=mode][data-index="2"]'); pg.wait_for_timeout(500); snap(pg, 'bracket'); act('back')
     pg.click('[data-action=mode][data-index="3"]'); pg.wait_for_selector('#scene canvas', timeout=90000); pg.wait_for_timeout(2500); snap(pg, 'shootaround')

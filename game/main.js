@@ -3,7 +3,24 @@ import { $,icon,box,brand,word,logo,get,set } from './ui.js'
 import {teams,current,classic,find,modeNames,defaultSettings,clamp} from './data.js'
 const prefs={zone:false,highlights:true,music:true,crowds:true,...defaultSettings,...get('prefs',{})},rec=get('record',[0,0,0])
 const pages=$('#pages'),dialog=$('#dialog'),arena=$('#arena')
-const pair=[[0,12],[find('ILL',2005),find('UNC',1982)],[0,1],[0,1]]
+// Play Now and Era vs Era open on a random matchup. A favorite school (saved on this device) is
+// always the home team instead. Teams picked by hand stay until the page is reloaded.
+const pair=[[0,1],[0,1],[0,1],[0,1]],picked=[false,false]
+const draw=a=>a[Math.floor(Math.random()*a.length)]
+let favorite=get('favorite',null);if(!current.some(t=>t.abbr===favorite))favorite=null
+function roll(m){
+ const pool=m?classic:current,mine=pool.filter(t=>t.abbr===favorite)
+ const home=favorite?draw(mine.length?mine:current.filter(t=>t.abbr===favorite)):draw(pool)
+ pair[m]=[home.id,draw(pool.filter(t=>t.abbr!==home.abbr)).id]
+}
+roll(0);roll(1)
+const favButton=(t,cls='')=>{const on=t.abbr===favorite;return '<button data-action="favorite" data-school="'+t.abbr+'" class="fav '+cls+(on?' isFav':'')+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove '+t.school+' as favorite':'Make '+t.school+' your favorite')+'">'+icon('star')+'</button>'}
+function setFavorite(abbr){
+ favorite=favorite===abbr?null:abbr;set('favorite',favorite)
+ toast(favorite?current.find(t=>t.abbr===abbr).school+' is now your default home team':'Favorite removed. Matchups are random again')
+ if(screen==='roster'){scrolled=$('.rosterScroll').scrollTop;drawRoster()}else if(screen==='setup')setup()
+ $('[data-action=favorite][data-school="'+abbr+'"]')?.focus({preventScroll:true})
+}
 let mode=0,screen='lobby',choice=0,side=0,game=null,bracket=get('bracket',null),panel='',backPanel=null
 const team=i=>teams[pair[mode][i]]
 const tools=()=>'<div class="tools">'+(screen==='lobby'?'<button class="boxbtn words rosterAccess" data-action="rosters" aria-label="Rosters">'+icon('list')+'<span class="noSmall">Rosters</span></button>':'')+box('controls','Controls','controls',true)+box('sound',prefs.sound?'Mute sound':'Enable sound',prefs.sound?'sound':'muted')+box('settings','Settings')+(document.documentElement.requestFullscreen?box('full','Fullscreen',document.fullscreenElement?'exitfull':'full'):'')+'</div>'
@@ -74,7 +91,7 @@ function record(){
 }
 function tile(i){
  const t=team(i)
- return '<div class="teamtile" style="--tc:'+t.color+';--home:url('+venue(t).photo+')" data-abbr="'+t.abbr+'"><button class="tileMain" data-action="team'+i+'" aria-label="Choose '+(i?'opponent':'your team')+', '+t.school+' '+t.season+'"><span class="between"><span class="role">'+(i?'CPU':'You')+' &nbsp; / &nbsp; '+(site().kind?(i?'Color':'White'):(i?'Away':'Home'))+'</span><span class="season">'+t.season+'</span></span>'+emblem(t,'biglogo')+'<span class="sName '+(t.school.length>10?'long':'')+'"><strong>'+t.school+'</strong><small>'+t.nick+'</small></span><span class="statrow">'+['ovr','off','def','three','reb'].map((k,j)=>'<span><b>'+t[k]+'</b>'+['OVR','OFF','DEF','3PT','REB'][j]+'</span>').join('')+'</span></button><div class="optionsRow"><button data-action="team'+i+'" class="change" tabindex="-1">'+icon('list')+' Change team</button>'+lineupBar(t,i)+'</div></div>'
+ return '<div class="teamtile" style="--tc:'+t.color+';--home:url('+venue(t).photo+')" data-abbr="'+t.abbr+'"><button class="tileMain" data-action="team'+i+'" aria-label="Choose '+(i?'opponent':'your team')+', '+t.school+' '+t.season+'"><span class="between"><span class="role">'+(i?'CPU':'You')+' &nbsp; / &nbsp; '+(site().kind?(i?'Color':'White'):(i?'Away':'Home'))+'</span><span class="season">'+t.season+'</span></span>'+emblem(t,'biglogo')+'<span class="sName '+(t.school.length>10?'long':'')+'"><strong>'+t.school+'</strong><small>'+t.nick+'</small></span><span class="statrow">'+['ovr','off','def','three','reb'].map((k,j)=>'<span><b>'+t[k]+'</b>'+['OVR','OFF','DEF','3PT','REB'][j]+'</span>').join('')+'</span></button><div class="optionsRow"><button data-action="team'+i+'" class="change" tabindex="-1">'+icon('list')+' Change team</button>'+lineupBar(t,i)+favButton(t)+'</div></div>'
 }
 const venueKey=()=>mode===2?'cupVenue':'venue'
 const site=()=>venue(team(0),prefs[venueKey()])
@@ -111,14 +128,14 @@ function listTeams(){
  const text=$('#search').value.toLowerCase().trim().split(/\s+/),period=Number($('[data-option="era"]')?.value||0)
  const all=pickMode===4?[...current,...classic]:pickMode===1?[...classic,...current]:current
  const list=all.filter(t=>(period===0||period===2027&&t.year===2027||period!==2027&&Math.floor(t.year/10)*10===period)&&text.every(term=>[t.school,t.abbr,t.year,t.season,t.nick,t.year-1].join(' ').toLowerCase().includes(term)))
- $('.teamList').innerHTML=list.map(t=>'<button class="picker '+(t.id===pickIndex?'selected':'')+'" data-action="select" data-index="'+t.id+'" style="--tc:'+t.color+'">'+emblem(t)+'<span class="teamline">'+t.school+'<small>'+((pickMode===1||pickMode===4)?t.season+' · ':'')+t.style+'</small></span><b>'+t.ovr+'</b></button>').join('')||'<p class="muted">No matches. Try a school name.</p>'
+ $('.teamList').innerHTML=list.map(t=>'<button class="picker '+(t.id===pickIndex?'selected':'')+'" data-action="select" data-index="'+t.id+'" style="--tc:'+t.color+'">'+emblem(t)+'<span class="teamline">'+t.school+(t.abbr===favorite?' <em class="favMark">★</em>':'')+'<small>'+((pickMode===1||pickMode===4)?t.season+' · ':'')+t.style+'</small></span><b>'+t.ovr+'</b></button>').join('')||'<p class="muted">No matches. Try a school name.</p>'
 }
 function selectTeam(id){
  drop()
  if(pickMode===4){rosterTeam=id;scrolled=0;drawRoster();return}
  if(pickMode===2){newBracket(id);return}
  if(pair[mode][1-side]===id)pair[mode][1-side]=pair[mode][side]
- pair[mode][side]=id;setup()
+ pair[mode][side]=id;picked[mode]=true;setup()
 }
 function newBracket(id){
  let ids=current.map(t=>t.id).filter(n=>n!==id),field=[id]
@@ -127,7 +144,7 @@ function newBracket(id){
 }
 const roundNames=['Quarterfinals','Semifinals','Championship']
 function showBracket(){
- if(!bracket){newBracket(0);return}
+ if(!bracket){newBracket(favorite?current.find(t=>t.abbr===favorite).id:0);return}
  screen='bracket'
  const b=bracket,done=!!b.result
  pair[2]=[b.id,b.lineups[Math.min(2,b.round)][1]]
@@ -165,6 +182,7 @@ function advance(s){
 }
 function changeScreen(i){
  mode=i;drop()
+ if(mode===3){if(!picked[0])roll(0)}else if(mode<2&&!picked[mode])roll(mode)
  if(mode<2)setup()
  else if(mode===2)showBracket()
  else{pair[3]=[pair[0][0],pair[0][1]];start()}
@@ -280,7 +298,7 @@ async function dispatch(a,b){
    if(rosterFrom!=='lobby'){rosterBack();return}
    mode=teams[rosterTeam].year===2027?0:1
    if(pair[mode][1]===rosterTeam)pair[mode][1]=pair[mode][0]
-   pair[mode][0]=rosterTeam;setup();break
+   pair[mode][0]=rosterTeam;picked[mode]=true;setup();break
   case 'controls':help();break
   case 'settings':settings();break
   case 'record':record();break
@@ -307,7 +325,9 @@ async function dispatch(a,b){
    else pick(0,true)
    break
   case 'new':pick(0,true);break
+  case 'favorite':setFavorite(b.dataset.school);break
   case 'random':{
+   picked[mode]=true
    const pool=mode===1?classic:current,x=pool[Math.floor(Math.random()*pool.length)]
    const rest=pool.filter(t=>t.id!==x.id&&(!mode||Math.abs(t.year-x.year)>8))
    pair[mode]=[x.id,rest[Math.floor(Math.random()*rest.length)].id];setup()
@@ -355,7 +375,7 @@ let rosterTeam=0,rosterSide=0,rosterFrom='lobby',rosterView=0,rosterSort='ovr',s
 async function openRoster(i=0){
  await ready
  if(!loaded){toast('Rosters could not load. Check your connection and reload.');return}
- if(screen!=='roster'){rosterFrom=screen;rosterSide=i;rosterTeam=screen==='lobby'?rosterTeam:pair[mode][i]}
+ if(screen!=='roster'){rosterFrom=screen;rosterSide=i;rosterTeam=screen==='lobby'?(favorite&&!rosterTeam?current.find(t=>t.abbr===favorite).id:rosterTeam):pair[mode][i]}
  scrolled=0;drawRoster()
 }
 function rosterBack(){
@@ -385,7 +405,7 @@ function drawRoster(){
  const openTeam=rosterFrom==='lobby'?act('browse','Change team','list','chip'):rosterFrom==='setup'?act('other','View '+team(1-rosterSide).abbr,'swap','chip'):''
  const body=rosterView?rosterTable(t):'<h2 class="cardHeading">Starting five <small>Choose a card to edit</small></h2><div class="cardGrid">'+five.map((p,j)=>cards(p,t,positions[j])).join('')+'</div><h2 class="cardHeading">Bench <small>'+reserve.length+' players</small></h2><div class="cardGrid bench">'+reserve.map(p=>cards(p,t)).join('')+'</div>'
  const action=rosterFrom==='lobby'?'Play as '+t.abbr:'Done'
- pages.innerHTML='<div class="page inner rosterPage" style="--tc:'+t.color+';--building:url('+venue(t).photo+')">'+header()+'<div class="rosterWrap"><div class="rosterHead"><div class="row">'+emblem(t)+'<div><h1>'+t.school+' <span class="accent">'+t.season+'</span></h1><p class="eyebrow">'+t.nick+' &nbsp; / &nbsp; '+t.roster.length+' Players</p></div></div><div class="rosterTools">'+tabs+openTeam+'</div></div><div class="rosterScroll">'+body+'</div><div class="rosterFoot between"><div class="row">'+act('auto','Auto lineup','repeat','chip')+act('sources','Sources','','chip')+'</div><div class="muted">CBB Live ratings &nbsp; · &nbsp; Lineups save on this device</div>'+act('asTeam',action,rosterFrom==='lobby'?'play':'')+'</div></div></div>'
+ pages.innerHTML='<div class="page inner rosterPage" style="--tc:'+t.color+';--building:url('+venue(t).photo+')">'+header()+'<div class="rosterWrap"><div class="rosterHead"><div class="row">'+emblem(t)+'<div><h1>'+t.school+' <span class="accent">'+t.season+'</span></h1><p class="eyebrow">'+t.nick+' &nbsp; / &nbsp; '+t.roster.length+' Players</p></div></div><div class="rosterTools">'+favButton(t,'chip ')+tabs+openTeam+'</div></div><div class="rosterScroll">'+body+'</div><div class="rosterFoot between"><div class="row">'+act('auto','Auto lineup','repeat','chip')+act('sources','Sources','','chip')+'</div><div class="muted">CBB Live ratings &nbsp; · &nbsp; Lineups save on this device</div>'+act('asTeam',action,rosterFrom==='lobby'?'play':'')+'</div></div></div>'
  $('.rosterScroll').scrollTop=scrolled
 }
 function playerDetail(j){

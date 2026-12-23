@@ -14,7 +14,7 @@
 .teamtile .role{display:flex;align-items:center;gap:.65rem}
 .teamtile .role:before{content:'';width:6px;height:1.02em;background:var(--tc);border:1px solid #ffffff42;transform:skew(-9deg)}
 .match{align-items:stretch}.vs{align-self:center}
-.optionsRow{position:relative;display:grid;grid-template-columns:1fr 1.22fr;border-top:1px solid #ffffff2e;background:#ffffff09}
+.optionsRow{position:relative;display:grid;grid-template-columns:1fr 1.22fr 3.2rem;border-top:1px solid #ffffff2e;background:#ffffff09}
 .optionsRow button{border:0;padding:1rem .45rem;display:flex;align-items:center;justify-content:center;gap:.65em;text-align:center;min-height:3.6rem;white-space:nowrap}
 .optionsRow button+button{border-left:1px solid #ffffff27}
 .optionsRow button:hover{background:#ffffff17}
@@ -185,3 +185,8 @@ img[data-photo=w20].headCrop{object-position:0% 50%}
 img[data-photo=w24].headCrop{object-position:60% 50%;transform:scale(1.12) translateY(9%)}
 img[data-photo=w30].headCrop{object-position:61% 50%;transform:scale(1.7);transform-origin:50% 84%}
 img[data-photo=w31].headCrop{object-position:70% 50%;transform:scale(1.76);transform-origin:51% 22%}
+
+.fav .ico{width:1.3em;height:1.3em}
+.fav.isFav{color:#ffb02e}.fav.isFav .ico path{fill:currentColor}
+.rosterTools .fav{padding:.5em .7em}
+.favMark{font-style:normal;color:#ffb02e;font-size:.85em}
