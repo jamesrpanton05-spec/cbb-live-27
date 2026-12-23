@@ -1,4 +1,5 @@
 name: Import legacy assets (one time)
+# Imports land on the asset-import branch for review before they are merged.
 # Copies the remaining arena photos, player portraits and songs from the original
 # ChatGPT-hosted build into game/. Run it manually once from the Actions tab.
 on:
